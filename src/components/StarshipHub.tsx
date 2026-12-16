@@ -145,7 +145,13 @@ export function StarshipHub({
   onOpenLegal,
 }: StarshipHubProps) {
   const [hoveredNode, setHoveredNode] = useState<ShipNode['id'] | null>(null);
-  const [dockedToTop, setDockedToTop] = useState(false);
+  const [dockedNodes, setDockedNodes] = useState<Record<ShipNode['id'], boolean>>({
+    shuttlebay: false,
+    bridge: false,
+    quarters: false,
+    engineering: false,
+    holodeck: false,
+  });
   const [dragOffsets, setDragOffsets] = useState<
     Partial<Record<ShipNode['id'], { x: number; y: number }>>
   >({});
@@ -160,12 +166,13 @@ export function StarshipHub({
   const mobileRocketRef = useRef<HTMLDivElement | null>(null);
   const portalsLayerRef = useRef<HTMLDivElement | null>(null);
   const mobilePortalsRef = useRef<HTMLDivElement | null>(null);
+  const desktopTopNavRef = useRef<HTMLElement | null>(null);
+  const mobileTopNavRef = useRef<HTMLElement | null>(null);
   const desktopItemRefs = useRef<Partial<Record<ShipNode['id'], HTMLButtonElement | null>>>({});
   const mobileItemRefs = useRef<Partial<Record<ShipNode['id'], HTMLButtonElement | null>>>({});
-  const prevRectsRef = useRef<{
-    desktop: Partial<Record<ShipNode['id'], DOMRect>>;
-    mobile: Partial<Record<ShipNode['id'], DOMRect>>;
-  } | null>(null);
+  const pendingMovesRef = useRef<
+    Partial<Record<ShipNode['id'], { toTop: boolean; desktop?: DOMRect; mobile?: DOMRect }>>
+  >({});
   const dragSessionRef = useRef<{
     id: ShipNode['id'];
     startX: number;
@@ -179,6 +186,8 @@ export function StarshipHub({
   const flashRef = useRef<HTMLDivElement | null>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
+  const anyDocked = SHIP_NODES.some((n) => dockedNodes[n.id]);
+
   const uniformStateRef = useRef<DepartureUniformState>({
     enginePower: 0,
     warpIntensity: 0,
@@ -190,71 +199,115 @@ export function StarshipHub({
 
   const isLaunching = launchPhase !== 'idle';
 
-  // Alternate every 10 seconds between ship circular portals and top website navbar (name-only links)
+  // Every 10 seconds, queue all 5 discs one by one with a slow beat to the top navbar, hold 10s, then queue back
   useEffect(() => {
     if (isLaunching) return undefined;
-    const interval = window.setInterval(() => {
-      const desktopSnapshot: Partial<Record<ShipNode['id'], DOMRect>> = {};
-      const mobileSnapshot: Partial<Record<ShipNode['id'], DOMRect>> = {};
-      SHIP_NODES.forEach(({ id }) => {
-        const dEl = desktopItemRefs.current[id];
-        if (dEl) desktopSnapshot[id] = dEl.getBoundingClientRect();
-        const mEl = mobileItemRefs.current[id];
-        if (mEl) mobileSnapshot[id] = mEl.getBoundingClientRect();
+
+    const timers = new Set<number>();
+    let cancelled = false;
+    const HOLD_MS = 10000;
+    const QUEUE_BEAT_MS = 560;
+
+    const schedule = (fn: () => void, delayMs: number) => {
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        if (!cancelled) fn();
+      }, delayMs);
+      timers.add(id);
+    };
+
+    const moveSingleNode = (id: ShipNode['id'], toTop: boolean) => {
+      const dEl = desktopItemRefs.current[id];
+      const mEl = mobileItemRefs.current[id];
+      pendingMovesRef.current[id] = {
+        toTop,
+        desktop: dEl?.getBoundingClientRect(),
+        mobile: mEl?.getBoundingClientRect(),
+      };
+      if (!toTop) {
+        setDragOffsets((prev) => {
+          if (!prev[id]) return prev;
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+      }
+      setDockedNodes((prev) => (prev[id] === toTop ? prev : { ...prev, [id]: toTop }));
+    };
+
+    const runCycle = (goingToTop: boolean) => {
+      const order = goingToTop
+        ? SHIP_NODES.map((n) => n.id)
+        : [...SHIP_NODES].reverse().map((n) => n.id);
+
+      order.forEach((id, idx) => {
+        schedule(() => moveSingleNode(id, goingToTop), idx * QUEUE_BEAT_MS);
       });
-      prevRectsRef.current = { desktop: desktopSnapshot, mobile: mobileSnapshot };
-      setDockedToTop((prev) => {
-        if (prev) setDragOffsets({});
-        return !prev;
-      });
-    }, 10000);
-    return () => clearInterval(interval);
+
+      const queueTotalMs = (order.length - 1) * QUEUE_BEAT_MS + 1350;
+      schedule(() => runCycle(!goingToTop), queueTotalMs + HOLD_MS);
+    };
+
+    schedule(() => runCycle(true), HOLD_MS);
+
+    return () => {
+      cancelled = true;
+      timers.forEach((id) => clearTimeout(id));
+      timers.clear();
+    };
   }, [isLaunching]);
 
-  // Smoothly animate all 5 discs between spaceship positions and top navigation bar
+  // Animate each queued disc smoothly with a slow rhythmic beat curve
   useLayoutEffect(() => {
-    const snapshot = prevRectsRef.current;
-    if (!snapshot) return;
-    prevRectsRef.current = null;
+    const moves = pendingMovesRef.current;
+    const entries = Object.entries(moves) as [
+      ShipNode['id'],
+      { toTop: boolean; desktop?: DOMRect; mobile?: DOMRect }
+    ][];
+    if (entries.length === 0) return;
+    pendingMovesRef.current = {};
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const animateSet = (
-      refs: Partial<Record<ShipNode['id'], HTMLButtonElement | null>>,
-      rects: Partial<Record<ShipNode['id'], DOMRect>>
-    ) => {
-      SHIP_NODES.forEach(({ id }, idx) => {
-        const el = refs[id];
-        const prevRect = rects[id];
-        if (!el || !prevRect || prevRect.width === 0) return;
+    const animateSingle = (el: HTMLButtonElement | null | undefined, prevRect?: DOMRect) => {
+      if (!el || !prevRect || prevRect.width === 0) return;
+      gsap.killTweensOf(el);
+      gsap.set(el, { clearProps: 'transform' });
+      const nextRect = el.getBoundingClientRect();
+      if (nextRect.width === 0) return;
 
-        gsap.killTweensOf(el);
-        gsap.set(el, { clearProps: 'transform' });
-        const nextRect = el.getBoundingClientRect();
-        if (nextRect.width === 0) return;
+      const dx = prevRect.left + prevRect.width / 2 - (nextRect.left + nextRect.width / 2);
+      const dy = prevRect.top + prevRect.height / 2 - (nextRect.top + nextRect.height / 2);
 
-        const dx = prevRect.left + prevRect.width / 2 - (nextRect.left + nextRect.width / 2);
-        const dy = prevRect.top + prevRect.height / 2 - (nextRect.top + nextRect.height / 2);
+      // Slow, smooth flight paired with a slow rhythmic beat pulse along the path
+      gsap.set(el, { scale: 0.92 });
+      gsap.fromTo(
+        el,
+        { x: dx, y: dy },
+        {
+          x: 0,
+          y: 0,
+          duration: 1.35,
+          ease: 'sine.inOut',
+        }
+      );
 
-        gsap.fromTo(
-          el,
-          { x: dx, y: dy, scale: dockedToTop ? 1.12 : 0.88 },
-          {
-            x: 0,
-            y: 0,
-            scale: 1,
-            duration: 0.95,
-            delay: idx * 0.045,
-            ease: 'power3.inOut',
-            clearProps: 'transform',
-          }
-        );
+      gsap.to(el, {
+        keyframes: [
+          { scale: 1.18, duration: 0.36, ease: 'sine.inOut' },
+          { scale: 0.96, duration: 0.34, ease: 'sine.inOut' },
+          { scale: 1.1, duration: 0.32, ease: 'sine.inOut' },
+          { scale: 1, duration: 0.33, ease: 'sine.out' },
+        ],
+        clearProps: 'transform',
       });
     };
 
-    animateSet(desktopItemRefs.current, snapshot.desktop);
-    animateSet(mobileItemRefs.current, snapshot.mobile);
-  }, [dockedToTop]);
+    entries.forEach(([id, info]) => {
+      animateSingle(desktopItemRefs.current[id], info.desktop);
+      animateSingle(mobileItemRefs.current[id], info.mobile);
+    });
+  }, [dockedNodes]);
 
   // Idle mouse parallax loop (paused automatically during launch sequence)
   useEffect(() => {
@@ -322,13 +375,21 @@ export function StarshipHub({
       });
       timelineRef.current = tl;
 
-      // Retract circular portals cleanly
-      tl.to([portalsLayerRef.current, mobilePortalsRef.current], {
-        opacity: 0,
-        scale: 0.92,
-        duration: fastMode ? 0.3 : 0.55,
-        ease: 'power2.inOut',
-      });
+      // Retract circular portals and top website navbars cleanly
+      tl.to(
+        [
+          portalsLayerRef.current,
+          mobilePortalsRef.current,
+          desktopTopNavRef.current,
+          mobileTopNavRef.current,
+        ],
+        {
+          opacity: 0,
+          scale: 0.92,
+          duration: fastMode ? 0.3 : 0.55,
+          ease: 'power2.inOut',
+        }
+      );
 
       if (!fastMode) {
         setLaunchPhase('countdown');
@@ -596,7 +657,7 @@ export function StarshipHub({
     id: ShipNode['id'],
     e: ReactPointerEvent<HTMLButtonElement>
   ) => {
-    if (dockedToTop || isLaunching) return;
+    if (dockedNodes[id] || isLaunching) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const cur = dragOffsets[id] ?? { x: 0, y: 0 };
     dragSessionRef.current = {
@@ -704,10 +765,10 @@ export function StarshipHub({
           </div>
         </div>
 
-        {/* Floating Crystal "S" Emblem (shifts top-left when discs form top website navbar) */}
+        {/* Floating Crystal "S" Emblem (shifts top-left when discs queue into top website navbar) */}
         <div
           className={`pointer-events-none fixed top-3.5 z-[36] transition-all duration-700 ease-out ${
-            dockedToTop
+            anyDocked
               ? 'left-6 translate-x-0 scale-90'
               : 'left-1/2 -translate-x-1/2 animate-float-ship'
           }`}
@@ -718,124 +779,129 @@ export function StarshipHub({
           />
         </div>
 
-        {/* 5 Movable Circular Room-Portal Hotspots <-> Top Website Navbar */}
-        <div
-          ref={portalsLayerRef}
-          className={
-            dockedToTop
-              ? 'pointer-events-none fixed inset-x-0 top-0 z-[35]'
-              : 'pointer-events-none relative z-20 h-full w-full'
-          }
+        {/* Top Website Navigation Bar (receives discs one by one with name-only links) */}
+        <nav
+          ref={desktopTopNavRef}
+          aria-label="Primary website navigation"
+          className={`fixed inset-x-0 top-0 z-[35] flex h-14 items-center justify-center border-b border-cyan-400/20 bg-[#040a18]/80 pl-14 pr-40 shadow-[0_6px_28px_rgba(2,5,13,0.65)] backdrop-blur-xl transition-opacity duration-500 md:px-44 lg:px-48 ${
+            anyDocked ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+          }`}
         >
-          {dockedToTop ? (
-            <nav
-              aria-label="Primary website navigation"
-              className="pointer-events-auto flex h-14 items-center justify-center border-b border-cyan-400/20 bg-[#040a18]/80 pl-14 pr-40 shadow-[0_6px_28px_rgba(2,5,13,0.65)] backdrop-blur-xl md:px-44 lg:px-48"
-            >
-              <div className="flex items-center justify-center gap-4 md:gap-7 lg:gap-10">
-                {SHIP_NODES.map((node) => {
-                  const isHovered = hoveredNode === node.id;
-                  return (
-                    <button
-                      key={node.id}
-                      ref={(el) => {
-                        desktopItemRefs.current[node.id] = el;
-                      }}
-                      type="button"
-                      disabled={isLaunching}
-                      onClick={() => handleNodeClick(node.id)}
-                      onMouseEnter={() => {
-                        setHoveredNode(node.id);
-                        playHoverBlip(soundEnabled);
-                      }}
-                      onMouseLeave={() => setHoveredNode(null)}
-                      className="group relative py-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-slate-200 transition-colors hover:text-cyan-300 focus:outline-none md:text-[11px]"
-                      aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
-                    >
-                      <span>{isHovered ? node.hoverLabel[locale] : node.deckLabel[locale]}</span>
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-0 -bottom-0.5 h-[2px] origin-center scale-x-0 rounded-full bg-cyan-400 transition-transform duration-200 group-hover:scale-x-100"
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            </nav>
-          ) : (
-            SHIP_NODES.map((node, idx) => {
-              const pos = DESKTOP_POSITIONS[node.id];
-              const drag = dragOffsets[node.id] ?? { x: 0, y: 0 };
+          <div className="flex items-center justify-center gap-4 md:gap-7 lg:gap-10">
+            {SHIP_NODES.map((node) => {
+              const isDocked = dockedNodes[node.id];
               const isHovered = hoveredNode === node.id;
-              const bandY =
-                node.id === 'engineering'
-                  ? 24.5
-                  : node.id === 'bridge' || node.id === 'quarters'
-                  ? 44
-                  : 72;
-              const palette = getBandPalette(bandY, flagActive);
-
-              return (
-                <div
-                  key={node.id}
-                  style={{
-                    left: `${pos.x}%`,
-                    top: `${pos.y}%`,
-                    transform: `translate(calc(-50% + ${drag.x}px), calc(-50% + ${drag.y}px))`,
+              return isDocked ? (
+                <button
+                  key={`top-${node.id}`}
+                  ref={(el) => {
+                    desktopItemRefs.current[node.id] = el;
                   }}
-                  className="pointer-events-auto absolute"
+                  type="button"
+                  disabled={isLaunching}
+                  onClick={() => handleNodeClick(node.id)}
+                  onMouseEnter={() => {
+                    setHoveredNode(node.id);
+                    playHoverBlip(soundEnabled);
+                  }}
+                  onMouseLeave={() => setHoveredNode(null)}
+                  className="group relative py-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-slate-200 transition-colors hover:text-cyan-300 focus:outline-none md:text-[11px]"
+                  aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
                 >
-                  <button
-                    ref={(el) => {
-                      desktopItemRefs.current[node.id] = el;
-                    }}
-                    type="button"
-                    disabled={isLaunching}
-                    onPointerDown={(e) => handleDiscPointerDown(node.id, e)}
-                    onPointerMove={handleDiscPointerMove}
-                    onPointerUp={handleDiscPointerEnd}
-                    onPointerCancel={handleDiscPointerEnd}
-                    onClick={() => handleNodeClick(node.id)}
-                    onMouseEnter={() => {
-                      setHoveredNode(node.id);
-                      playHoverBlip(soundEnabled);
-                    }}
-                    onMouseLeave={() => setHoveredNode(null)}
-                    className="group touch-none cursor-grab select-none focus:outline-none active:cursor-grabbing disabled:pointer-events-none"
-                    aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
+                  <span>{isHovered ? node.hoverLabel[locale] : node.deckLabel[locale]}</span>
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-0.5 h-[2px] origin-center scale-x-0 rounded-full bg-cyan-400 transition-transform duration-200 group-hover:scale-x-100"
+                  />
+                </button>
+              ) : (
+                <span
+                  key={`spacer-${node.id}`}
+                  aria-hidden="true"
+                  className="invisible select-none py-1 font-mono text-[10px] font-semibold tracking-[0.18em] md:text-[11px]"
+                >
+                  {node.deckLabel[locale]}
+                </span>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* 5 Movable Circular Room-Portal Hotspots on the Ship */}
+        <div ref={portalsLayerRef} className="pointer-events-none relative z-20 h-full w-full">
+          {SHIP_NODES.map((node, idx) => {
+            if (dockedNodes[node.id]) return null;
+            const pos = DESKTOP_POSITIONS[node.id];
+            const drag = dragOffsets[node.id] ?? { x: 0, y: 0 };
+            const isHovered = hoveredNode === node.id;
+            const bandY =
+              node.id === 'engineering'
+                ? 24.5
+                : node.id === 'bridge' || node.id === 'quarters'
+                ? 44
+                : 72;
+            const palette = getBandPalette(bandY, flagActive);
+
+            return (
+              <div
+                key={node.id}
+                style={{
+                  left: `${pos.x}%`,
+                  top: `${pos.y}%`,
+                  transform: `translate(calc(-50% + ${drag.x}px), calc(-50% + ${drag.y}px))`,
+                }}
+                className="pointer-events-auto absolute"
+              >
+                <button
+                  ref={(el) => {
+                    desktopItemRefs.current[node.id] = el;
+                  }}
+                  type="button"
+                  disabled={isLaunching}
+                  onPointerDown={(e) => handleDiscPointerDown(node.id, e)}
+                  onPointerMove={handleDiscPointerMove}
+                  onPointerUp={handleDiscPointerEnd}
+                  onPointerCancel={handleDiscPointerEnd}
+                  onClick={() => handleNodeClick(node.id)}
+                  onMouseEnter={() => {
+                    setHoveredNode(node.id);
+                    playHoverBlip(soundEnabled);
+                  }}
+                  onMouseLeave={() => setHoveredNode(null)}
+                  className="group touch-none cursor-grab select-none focus:outline-none active:cursor-grabbing disabled:pointer-events-none"
+                  aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
+                >
+                  <div
+                    className="relative flex flex-col items-center animate-float-ship"
+                    style={{ animationDelay: `${idx * 0.45}s` }}
                   >
                     <div
-                      className="relative flex flex-col items-center animate-float-ship"
-                      style={{ animationDelay: `${idx * 0.45}s` }}
+                      className={`relative h-20 w-20 overflow-hidden rounded-full border-2 transition-all duration-300 md:h-24 md:w-24 lg:h-[106px] lg:w-[106px] ${
+                        isHovered
+                          ? `scale-110 ${palette.hoverBorder} ${palette.hoverShadow}`
+                          : `${palette.border} ${palette.shadow}`
+                      }`}
                     >
+                      <PortalLens id={node.id} />
                       <div
-                        className={`relative h-20 w-20 overflow-hidden rounded-full border-2 transition-all duration-300 md:h-24 md:w-24 lg:h-[106px] lg:w-[106px] ${
-                          isHovered
-                            ? `scale-110 ${palette.hoverBorder} ${palette.hoverShadow}`
-                            : `${palette.border} ${palette.shadow}`
-                        }`}
-                      >
-                        <PortalLens id={node.id} />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-inset ring-white/25"
-                        />
-                      </div>
-
-                      <div
-                        className={`mt-2 inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] shadow-lg backdrop-blur-md transition-all duration-200 ${
-                          isHovered ? palette.hoverPill : palette.pill
-                        }`}
-                      >
-                        <span className="text-[9px] opacity-80">❖</span>
-                        <span>{isHovered ? node.hoverLabel[locale] : node.deckLabel[locale]}</span>
-                      </div>
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-inset ring-white/25"
+                      />
                     </div>
-                  </button>
-                </div>
-              );
-            })
-          )}
+
+                    <div
+                      className={`mt-2 inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] shadow-lg backdrop-blur-md transition-all duration-200 ${
+                        isHovered ? palette.hoverPill : palette.pill
+                      }`}
+                    >
+                      <span className="text-[9px] opacity-80">❖</span>
+                      <span>{isHovered ? node.hoverLabel[locale] : node.deckLabel[locale]}</span>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -860,92 +926,97 @@ export function StarshipHub({
           />
         </div>
 
-        <div
-          ref={mobilePortalsRef}
-          className={
-            dockedToTop
-              ? 'pointer-events-none fixed inset-x-3 top-14 z-[35]'
-              : 'pointer-events-none relative z-20 h-full w-full'
-          }
+        {/* Mobile Top Navigation Bar (receives discs one by one) */}
+        <nav
+          ref={mobileTopNavRef}
+          aria-label="Mobile top navigation"
+          className={`fixed inset-x-3 top-14 z-[35] flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 rounded-xl border border-cyan-400/20 bg-[#040a18]/85 px-3 py-2.5 shadow-lg backdrop-blur-xl transition-opacity duration-500 ${
+            anyDocked ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+          }`}
         >
-          {dockedToTop ? (
-            <nav
-              aria-label="Mobile top navigation"
-              className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 rounded-xl border border-cyan-400/20 bg-[#040a18]/85 px-3 py-2.5 shadow-lg backdrop-blur-xl"
-            >
-              {MOBILE_VERTICAL_ORDER.map(({ id }) => {
-                const node = getNode(id);
-                return (
-                  <button
-                    key={`mob-${id}`}
-                    ref={(el) => {
-                      mobileItemRefs.current[id] = el;
-                    }}
-                    type="button"
-                    disabled={isLaunching}
-                    onClick={() => handleNodeClick(id)}
-                    className="font-mono text-[10px] font-semibold tracking-[0.16em] text-slate-200 transition-colors hover:text-cyan-300 focus:outline-none active:scale-95"
-                    aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
-                  >
-                    {node.deckLabel[locale]}
-                  </button>
-                );
-              })}
-            </nav>
-          ) : (
-            MOBILE_VERTICAL_ORDER.map(({ id, topPct }, idx) => {
-              const node = getNode(id);
-              const drag = dragOffsets[id] ?? { x: 0, y: 0 };
-              const palette = getBandPalette(topPct, flagActive);
-              return (
-                <div
-                  key={`mob-${id}`}
-                  style={{
-                    top: `${topPct}%`,
-                    left: '50%',
-                    transform: `translate(calc(-50% + ${drag.x}px), calc(-50% + ${drag.y}px))`,
+          {MOBILE_VERTICAL_ORDER.map(({ id }) => {
+            const node = getNode(id);
+            const isDocked = dockedNodes[id];
+            return isDocked ? (
+              <button
+                key={`mob-top-${id}`}
+                ref={(el) => {
+                  mobileItemRefs.current[id] = el;
+                }}
+                type="button"
+                disabled={isLaunching}
+                onClick={() => handleNodeClick(id)}
+                className="font-mono text-[10px] font-semibold tracking-[0.16em] text-slate-200 transition-colors hover:text-cyan-300 focus:outline-none active:scale-95"
+                aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
+              >
+                {node.deckLabel[locale]}
+              </button>
+            ) : (
+              <span
+                key={`mob-spacer-${id}`}
+                aria-hidden="true"
+                className="invisible select-none font-mono text-[10px] font-semibold tracking-[0.16em]"
+              >
+                {node.deckLabel[locale]}
+              </span>
+            );
+          })}
+        </nav>
+
+        <div ref={mobilePortalsRef} className="pointer-events-none relative z-20 h-full w-full">
+          {MOBILE_VERTICAL_ORDER.map(({ id, topPct }, idx) => {
+            if (dockedNodes[id]) return null;
+            const node = getNode(id);
+            const drag = dragOffsets[id] ?? { x: 0, y: 0 };
+            const palette = getBandPalette(topPct, flagActive);
+            return (
+              <div
+                key={`mob-${id}`}
+                style={{
+                  top: `${topPct}%`,
+                  left: '50%',
+                  transform: `translate(calc(-50% + ${drag.x}px), calc(-50% + ${drag.y}px))`,
+                }}
+                className="pointer-events-auto absolute"
+              >
+                <button
+                  ref={(el) => {
+                    mobileItemRefs.current[id] = el;
                   }}
-                  className="pointer-events-auto absolute"
+                  type="button"
+                  disabled={isLaunching}
+                  onPointerDown={(e) => handleDiscPointerDown(id, e)}
+                  onPointerMove={handleDiscPointerMove}
+                  onPointerUp={handleDiscPointerEnd}
+                  onPointerCancel={handleDiscPointerEnd}
+                  onClick={() => handleNodeClick(id)}
+                  className="group touch-none cursor-grab select-none focus:outline-none active:scale-95 active:cursor-grabbing"
+                  aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
                 >
-                  <button
-                    ref={(el) => {
-                      mobileItemRefs.current[id] = el;
-                    }}
-                    type="button"
-                    disabled={isLaunching}
-                    onPointerDown={(e) => handleDiscPointerDown(id, e)}
-                    onPointerMove={handleDiscPointerMove}
-                    onPointerUp={handleDiscPointerEnd}
-                    onPointerCancel={handleDiscPointerEnd}
-                    onClick={() => handleNodeClick(id)}
-                    className="group touch-none cursor-grab select-none focus:outline-none active:scale-95 active:cursor-grabbing"
-                    aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
+                  <div
+                    className="flex flex-col items-center animate-float-ship"
+                    style={{ animationDelay: `${idx * 0.45}s` }}
                   >
                     <div
-                      className="flex flex-col items-center animate-float-ship"
-                      style={{ animationDelay: `${idx * 0.45}s` }}
+                      className={`relative h-[74px] w-[74px] overflow-hidden rounded-full border-2 ${palette.border} ${palette.shadow}`}
                     >
+                      <PortalLens id={id} />
                       <div
-                        className={`relative h-[74px] w-[74px] overflow-hidden rounded-full border-2 ${palette.border} ${palette.shadow}`}
-                      >
-                        <PortalLens id={id} />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-inset ring-white/25"
-                        />
-                      </div>
-                      <div
-                        className={`mt-1.5 inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] shadow-md ${palette.pill}`}
-                      >
-                        <span className="text-[9px] opacity-80">❖</span>
-                        <span>{node.deckLabel[locale]}</span>
-                      </div>
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-inset ring-white/25"
+                      />
                     </div>
-                  </button>
-                </div>
-              );
-            })
-          )}
+                    <div
+                      className={`mt-1.5 inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] shadow-md ${palette.pill}`}
+                    >
+                      <span className="text-[9px] opacity-80">❖</span>
+                      <span>{node.deckLabel[locale]}</span>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
 
