@@ -39,11 +39,11 @@ export function TopHudBar({
               type="button"
               onClick={onBackToShip}
               className="group inline-flex items-center gap-1.5 rounded-full border border-sky-400/25 bg-[#060d1d]/80 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-xl transition hover:border-sky-400/70 hover:text-white"
-              title={locale === 'en' ? 'Return to USS Fullstack' : 'Retour au vaisseau'}
+              title={locale === 'en' ? 'Return to Ethiopian Full Stack Developer' : 'Retour au vaisseau'}
             >
               <ArrowLeft className="h-3.5 w-3.5 text-sky-400 transition-transform group-hover:-translate-x-0.5" />
               <span className="hidden font-mono text-[10px] tracking-wider sm:inline">
-                USS FULLSTACK
+                ETHIOPIAN FULL STACK DEVELOPER
               </span>
             </button>
           )}
@@ -54,7 +54,7 @@ export function TopHudBar({
           <button
             type="button"
             onClick={onBackToShip}
-            aria-label="Return to USS Fullstack"
+            aria-label="Return to Ethiopian Full Stack Developer"
             className="pointer-events-auto absolute left-1/2 top-0 -translate-x-1/2 transition hover:scale-110"
             title={locale === 'en' ? 'Return to Starship Hub' : 'Retour au vaisseau'}
           >

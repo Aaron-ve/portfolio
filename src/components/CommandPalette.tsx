@@ -96,7 +96,7 @@ export function CommandPalette({
           >
             <span className="flex items-center gap-2.5">
               <Rocket className="h-4 w-4 text-sky-400" />
-              <span className="font-semibold">USS FULLSTACK</span>
+              <span className="font-semibold">ETHIOPIAN FULL STACK DEVELOPER</span>
               <span className="font-mono text-xs text-slate-400">Main Starship Hub</span>
             </span>
             <ArrowRight className="h-3.5 w-3.5 text-slate-500" />

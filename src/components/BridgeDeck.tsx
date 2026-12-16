@@ -7,7 +7,8 @@ interface BridgeDeckProps {
 }
 
 export function BridgeDeck({ locale }: BridgeDeckProps) {
-  const fullRole = locale === 'en' ? 'Full Stack Developer' : 'Développeur Full Stack';
+  const fullRole =
+    locale === 'en' ? 'Ethiopian Full Stack Developer' : 'Développeur Full Stack Éthiopien';
   const [typedLength, setTypedLength] = useState(0);
   const [showSocials, setShowSocials] = useState(false);
   const [portraitTilt, setPortraitTilt] = useState({ rx: 0, ry: 0 });
@@ -45,7 +46,8 @@ export function BridgeDeck({ locale }: BridgeDeckProps) {
     setSent(true);
   };
 
-  const splitIndex = locale === 'en' ? 'Full Stack'.length : 'Développeur'.length;
+  const splitIndex =
+    locale === 'en' ? 'Ethiopian Full Stack'.length : 'Développeur Full Stack'.length;
   const currentText = fullRole.slice(0, typedLength);
   const line1 = currentText.slice(0, splitIndex);
   const line2 = currentText.slice(splitIndex).trimStart();

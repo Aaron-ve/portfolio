@@ -40,7 +40,7 @@ export function LegalModal({ open, locale, onClose }: LegalModalProps) {
 
         <div className="mt-4 space-y-3 text-xs leading-relaxed text-slate-300">
           <p>
-            <strong className="text-white">USS Fullstack — Sadoukas Portfolio Redesign</strong>
+            <strong className="text-white">Ethiopian Full Stack Developer — Portfolio Redesign</strong>
           </p>
           <p>
             {locale === 'en'

@@ -72,7 +72,9 @@ export function FlagIntroLoader({ locale, onComplete }: FlagIntroLoaderProps) {
         </div>
 
         <p className="mt-5 font-mono text-[11px] tracking-[0.34em] text-white/90">
-          {locale === 'en' ? 'USS FULLSTACK // INITIALIZING' : 'USS FULLSTACK // INITIALISATION'}
+          {locale === 'en'
+            ? 'ETHIOPIAN FULL STACK DEVELOPER // INITIALIZING'
+            : 'DÉVELOPPEUR FULL STACK ÉTHIOPIEN // INITIALISATION'}
         </p>
 
         {/* Sleek 5-Second Progress Bar */}
