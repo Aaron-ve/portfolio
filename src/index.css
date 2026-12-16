@@ -227,3 +227,391 @@
 .animate-energy-flare {
   animation: energy-flare 3.2s ease-in-out infinite;
 }
+
+/* ==========================================================================
+   Project Intake Multi-Step Card Micro-Animations (Cyan / Sky Bridge Palette)
+   ========================================================================== */
+:root {
+  --intake-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --intake-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cardSpringIn {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.intake-step-enter .intake-option-card {
+  opacity: 0;
+  animation: cardSpringIn 0.52s var(--intake-spring) forwards;
+  animation-delay: calc(var(--stagger, 0) * 65ms);
+}
+
+.intake-option-card {
+  position: relative;
+  overflow: hidden;
+  transform: translateY(0) scale(1);
+  transition:
+    transform 0.32s var(--intake-spring),
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.32s var(--intake-spring);
+  will-change: transform;
+}
+
+.intake-option-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(56, 189, 248, 0.16),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.intake-option-card:hover::before {
+  opacity: 1;
+}
+
+.intake-option-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 14px 30px -10px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(56, 189, 248, 0.42);
+}
+
+.intake-option-card:active {
+  transform: translateY(-1px) scale(0.985);
+  transition-duration: 0.12s;
+}
+
+.intake-option-card.is-selected {
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 34px -12px rgba(56, 189, 248, 0.28),
+    0 0 0 1px rgba(56, 189, 248, 0.9);
+}
+
+.intake-option-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.intake-icon-badge {
+  transition:
+    transform 0.38s var(--intake-bounce),
+    background-color 0.28s ease,
+    box-shadow 0.28s ease;
+  will-change: transform;
+}
+
+.intake-option-card:hover .intake-icon-badge,
+.intake-option-card.is-selected .intake-icon-badge {
+  background-color: rgba(56, 189, 248, 0.22);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
+  transform: scale(1.06);
+}
+
+.intake-radio-indicator {
+  transition: border-color 0.25s ease, transform 0.35s var(--intake-bounce);
+}
+
+.intake-option-card.is-selected .intake-radio-indicator {
+  transform: scale(1.08);
+}
+
+.intake-radio-dot {
+  transition: transform 0.38s var(--intake-bounce), opacity 0.2s ease;
+}
+
+@keyframes webScreenFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes webScanLine {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.intake-option-card:hover .anim-web-screen,
+.intake-option-card.is-selected .anim-web-screen {
+  animation: webScreenFloat 2.4s ease-in-out infinite;
+}
+
+.anim-web-beam {
+  opacity: 0;
+  transform: translateX(-100%);
+}
+
+.intake-option-card:hover .anim-web-beam,
+.intake-option-card.is-selected .anim-web-beam {
+  animation: webScanLine 1.8s var(--intake-spring) infinite;
+}
+
+@keyframes tokenTopPulse {
+  0%,
+  100% {
+    transform: translateY(0) scaleX(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scaleX(0.94);
+  }
+}
+
+@keyframes tokenLeftSnap {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-1.5px, 1.5px);
+  }
+}
+
+@keyframes tokenRightSnap {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(1.5px, 1.5px);
+  }
+}
+
+.intake-option-card:hover .anim-ds-top,
+.intake-option-card.is-selected .anim-ds-top {
+  transform-origin: center;
+  animation: tokenTopPulse 2.2s var(--intake-spring) infinite;
+}
+
+.intake-option-card:hover .anim-ds-left,
+.intake-option-card.is-selected .anim-ds-left {
+  animation: tokenLeftSnap 2.2s var(--intake-spring) infinite 0.12s;
+}
+
+.intake-option-card:hover .anim-ds-right,
+.intake-option-card.is-selected .anim-ds-right {
+  animation: tokenRightSnap 2.2s var(--intake-spring) infinite 0.24s;
+}
+
+@keyframes mobileTilt {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  25% {
+    transform: rotate(-7deg) translateY(-1.5px);
+  }
+  65% {
+    transform: rotate(5deg) translateY(-1px);
+  }
+}
+
+@keyframes mobilePing {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+
+.anim-mobile-body {
+  transform-origin: 50% 80%;
+}
+
+.intake-option-card:hover .anim-mobile-body,
+.intake-option-card.is-selected .anim-mobile-body {
+  animation: mobileTilt 2.1s var(--intake-spring) infinite;
+}
+
+.anim-mobile-dot {
+  transform-origin: 12px 18px;
+}
+
+.intake-option-card:hover .anim-mobile-dot,
+.intake-option-card.is-selected .anim-mobile-dot {
+  animation: mobilePing 1.4s ease-in-out infinite;
+}
+
+@keyframes swatchFanBack {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(14deg) translate(1px, -1px);
+  }
+}
+
+@keyframes swatchFanMid {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+.anim-swatch-mid,
+.anim-swatch-back {
+  transform-origin: 7px 18px;
+}
+
+.intake-option-card:hover .anim-swatch-mid,
+.intake-option-card.is-selected .anim-swatch-mid {
+  animation: swatchFanMid 2.2s var(--intake-spring) infinite;
+}
+
+.intake-option-card:hover .anim-swatch-back,
+.intake-option-card.is-selected .anim-swatch-back {
+  animation: swatchFanBack 2.2s var(--intake-spring) infinite;
+}
+
+@keyframes boltSurge {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.16) translateY(-1.5px);
+    opacity: 0.85;
+  }
+}
+
+@keyframes clockSweep {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes horizonSlide {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+.intake-option-card:hover .anim-bolt,
+.intake-option-card.is-selected .anim-bolt {
+  transform-origin: center;
+  animation: boltSurge 1.4s var(--intake-bounce) infinite;
+}
+
+.anim-clock-hand {
+  transform-origin: 12px 12px;
+}
+
+.intake-option-card:hover .anim-clock-hand,
+.intake-option-card.is-selected .anim-clock-hand {
+  animation: clockSweep 3s linear infinite;
+}
+
+.intake-option-card:hover .anim-horizon,
+.intake-option-card.is-selected .anim-horizon {
+  animation: horizonSlide 1.8s var(--intake-spring) infinite;
+}
+
+@keyframes barWave {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.22);
+  }
+}
+
+.anim-bar-1,
+.anim-bar-2,
+.anim-bar-3 {
+  transform-origin: bottom;
+}
+
+.intake-option-card:hover .anim-bar-1,
+.intake-option-card.is-selected .anim-bar-1 {
+  animation: barWave 1.3s var(--intake-spring) infinite 0s;
+}
+
+.intake-option-card:hover .anim-bar-2,
+.intake-option-card.is-selected .anim-bar-2 {
+  animation: barWave 1.3s var(--intake-spring) infinite 0.16s;
+}
+
+.intake-option-card:hover .anim-bar-3,
+.intake-option-card.is-selected .anim-bar-3 {
+  animation: barWave 1.3s var(--intake-spring) infinite 0.32s;
+}
+
+@keyframes confirmPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-10deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.confirm-badge-pop {
+  animation: confirmPop 0.6s var(--intake-bounce) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intake-option-card,
+  .intake-option-card::before,
+  .intake-icon-badge,
+  .intake-radio-indicator,
+  .intake-radio-dot {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .intake-option-card:hover,
+  .intake-option-card.is-selected {
+    transform: none !important;
+  }
+}
