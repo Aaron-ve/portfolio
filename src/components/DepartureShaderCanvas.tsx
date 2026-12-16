@@ -179,8 +179,8 @@ export function DepartureShaderCanvas({
       if (activeRef.current && trailFactor > 0.01) {
         const posAttr = lineGeo.getAttribute('position') as THREE.BufferAttribute;
         const arr = posAttr.array as Float32Array;
-        const speedMult = 8 + state.enginePower * 18 + state.warpIntensity * 72;
-        const tailLen = 0.7 + state.enginePower * 4.5 + state.warpIntensity * 24;
+        const speedMult = 7 + state.enginePower * 16 + state.warpIntensity * 46;
+        const tailLen = 0.7 + state.enginePower * 4.5 + state.warpIntensity * 26;
 
         // Cinematic camera FOV kick during hyperspace acceleration
         const targetFov = 68 + state.warpIntensity * 28;

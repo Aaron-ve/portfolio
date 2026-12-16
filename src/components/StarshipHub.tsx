@@ -280,7 +280,7 @@ export function StarshipHub({
             playCountdownBeep(soundEnabled, false);
           },
           undefined,
-          0.7
+          0.6
         );
         tl.call(
           () => {
@@ -288,14 +288,15 @@ export function StarshipHub({
             playCountdownBeep(soundEnabled, false);
           },
           undefined,
-          1.4
+          1.2
         );
       }
 
-      const ignStart = fastMode ? 0.2 : 2.1;
-      const accelStart = fastMode ? 0.95 : 3.05;
-      const warpStart = fastMode ? 2.15 : 4.65;
-      const flashStart = fastMode ? 3.45 : 6.25;
+      const ignStart = fastMode ? 0.2 : 1.8;
+      const accelStart = fastMode ? 0.95 : 2.65;
+      const warpStart = fastMode ? 2.15 : 4.05;
+      // On first opening launch (!fastMode), hold the glowing hyperspace light passage for ~5s before wiping into Fireworks
+      const flashStart = fastMode ? 3.55 : 8.25;
 
       tl.call(
         () => {
@@ -433,18 +434,18 @@ export function StarshipHub({
         uniforms,
         {
           warpIntensity: 1.0,
-          duration: fastMode ? 1.35 : 1.65,
-          ease: 'power2.inOut',
+          duration: fastMode ? 1.35 : 4.2,
+          ease: 'power1.inOut',
         },
         warpStart - 0.05
       );
 
-      // Luminous light wipe builds smoothly and finishes cleanly before fireworks ignite
+      // Luminous light wipe builds smoothly after ~5s light pass and clears right as Fireworks start
       tl.to(
         flashRef.current,
         {
-          opacity: 0.94,
-          duration: 0.72,
+          opacity: 0.95,
+          duration: 0.55,
           ease: 'power2.inOut',
         },
         flashStart
@@ -453,10 +454,10 @@ export function StarshipHub({
         flashRef.current,
         {
           opacity: 0,
-          duration: 0.35,
+          duration: 0.4,
           ease: 'power2.out',
         },
-        flashStart + 0.72
+        flashStart + 0.55
       );
     },
     [cleanupTimeline, launchPhase, locale, onSelectDeck, soundEnabled]
