@@ -5,6 +5,8 @@ interface FireworksOverlayProps {
   triggerKey: number;
   soundEnabled: boolean;
   zClass?: string;
+  active?: boolean;
+  loopBreakMs?: number;
 }
 
 interface Rocket {
@@ -46,6 +48,8 @@ export function FireworksOverlay({
   triggerKey,
   soundEnabled,
   zClass = 'z-40',
+  active = true,
+  loopBreakMs = 2000,
 }: FireworksOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const soundRef = useRef(soundEnabled);
@@ -55,7 +59,7 @@ export function FireworksOverlay({
   }, [soundEnabled]);
 
   useEffect(() => {
-    if (triggerKey === 0) return;
+    if (!active || triggerKey === 0) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReducedMotion) return;
@@ -77,6 +81,11 @@ export function FireworksOverlay({
 
     const rockets: Rocket[] = [];
     const sparks: Spark[] = [];
+    const activeTimeouts = new Set<number>();
+    let disposed = false;
+    let rafId = 0;
+    let waveSpawningDone = false;
+    let waveStart = 0;
 
     const spawnRocket = () => {
       const pair = PALETTES[Math.floor(Math.random() * PALETTES.length)];
@@ -167,19 +176,37 @@ export function FireworksOverlay({
       }
     };
 
-    // Staggered celebration schedule across 3.6 seconds
-    const timeouts: number[] = [];
-    const launchSchedule = [0, 220, 480, 780, 1120, 1480, 1880, 2320, 2780];
-    launchSchedule.forEach((delay) => {
-      timeouts.push(window.setTimeout(spawnRocket, delay));
-    });
+    const maxWaveDurationMs = 5600;
+    const launchSchedule = [0, 240, 520, 840, 1200, 1600, 2040, 2500];
 
-    const start = performance.now();
-    const maxDurationMs = 5600;
-    let rafId = 0;
+    const scheduleTimer = (fn: () => void, delayMs: number) => {
+      const id = window.setTimeout(() => {
+        activeTimeouts.delete(id);
+        if (!disposed) fn();
+      }, delayMs);
+      activeTimeouts.add(id);
+    };
+
+    const launchWave = () => {
+      if (disposed) return;
+      waveSpawningDone = false;
+      waveStart = performance.now();
+
+      launchSchedule.forEach((delay, idx) => {
+        scheduleTimer(() => {
+          spawnRocket();
+          if (idx === launchSchedule.length - 1) {
+            waveSpawningDone = true;
+          }
+        }, delay);
+      });
+
+      rafId = requestAnimationFrame(render);
+    };
 
     const render = (now: number) => {
-      const elapsed = now - start;
+      if (disposed) return;
+      const elapsed = now - waveStart;
       ctx.clearRect(0, 0, width, height);
 
       ctx.save();
@@ -255,22 +282,32 @@ export function FireworksOverlay({
       ctx.restore();
       ctx.globalAlpha = 1;
 
-      if (elapsed < maxDurationMs || rockets.length > 0 || sparks.length > 0) {
+      const waveActive =
+        !waveSpawningDone || (elapsed < maxWaveDurationMs && (rockets.length > 0 || sparks.length > 0));
+
+      if (waveActive) {
         rafId = requestAnimationFrame(render);
       } else {
+        rockets.length = 0;
+        sparks.length = 0;
         ctx.clearRect(0, 0, width, height);
+        if (loopBreakMs > 0) {
+          scheduleTimer(launchWave, loopBreakMs);
+        }
       }
     };
 
-    rafId = requestAnimationFrame(render);
+    launchWave();
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(rafId);
-      timeouts.forEach(clearTimeout);
+      activeTimeouts.forEach((id) => clearTimeout(id));
+      activeTimeouts.clear();
       window.removeEventListener('resize', onResize);
       ctx.clearRect(0, 0, width, height);
     };
-  }, [triggerKey]);
+  }, [active, triggerKey, loopBreakMs]);
 
   return (
     <canvas

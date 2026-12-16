@@ -164,6 +164,8 @@ export default function App() {
       <FireworksOverlay
         triggerKey={fireworksKey}
         soundEnabled={soundEnabled}
+        active={!showIntro && warpTarget === null && (activeDeck !== 'hub' || hubStreaksDone)}
+        loopBreakMs={2000}
         zClass={activeDeck === 'hub' ? 'z-[18]' : 'z-40'}
       />
 
