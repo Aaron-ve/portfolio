@@ -22,6 +22,8 @@ interface StarshipHubProps {
   locale: Locale;
   soundEnabled: boolean;
   flagActive: boolean;
+  autoLaunch?: boolean;
+  onAutoLaunchConsumed?: () => void;
   onSelectDeck: (deck: Exclude<DeckView, 'hub'>, skipOverlay?: boolean) => void;
   onOpenLegal: () => void;
 }
@@ -140,13 +142,17 @@ export function StarshipHub({
   locale,
   soundEnabled,
   flagActive,
+  autoLaunch = false,
+  onAutoLaunchConsumed,
   onSelectDeck,
   onOpenLegal,
 }: StarshipHubProps) {
   const [hoveredNode, setHoveredNode] = useState<ShipNode['id'] | null>(null);
   const [launchPhase, setLaunchPhase] = useState<LaunchPhase>('idle');
   const [countdownText, setCountdownText] = useState('T-03');
+  const [targetLabel, setTargetLabel] = useState('');
   const [enginePct, setEnginePct] = useState(0);
+  const targetDeckRef = useRef<Exclude<DeckView, 'hub'>>('engineering');
 
   const bgRef = useRef<HTMLDivElement | null>(null);
   const shipStageRef = useRef<HTMLDivElement | null>(null);
@@ -205,249 +211,253 @@ export function StarshipHub({
   const skipSequence = useCallback(() => {
     cleanupTimeline();
     setLaunchPhase('idle');
-    onSelectDeck('engineering', true);
+    onSelectDeck(targetDeckRef.current, true);
   }, [cleanupTimeline, onSelectDeck]);
 
-  const startLaunchSequence = useCallback(() => {
-    if (launchPhase !== 'idle') return;
+  const startLaunchSequence = useCallback(
+    (destination: Exclude<DeckView, 'hub'> = 'engineering', fastMode = false) => {
+      if (launchPhase !== 'idle') return;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      playHyperspaceBoom(soundEnabled);
-      onSelectDeck('engineering', false);
-      return;
-    }
+      targetDeckRef.current = destination;
+      const destNode = SHIP_NODES.find((n) => n.id === destination);
+      setTargetLabel(destNode ? `${destNode.hoverLabel[locale]}` : destination.toUpperCase());
 
-    cleanupTimeline();
-    setLaunchPhase('countdown');
-    setCountdownText('T-03');
-    setEnginePct(18);
-    playCountdownBeep(soundEnabled, false);
-
-    const uniforms = uniformStateRef.current;
-    const tl = gsap.timeline({
-      onComplete: () => {
-        setLaunchPhase('idle');
-        onSelectDeck('engineering', true);
-      },
-    });
-    timelineRef.current = tl;
-
-    // Step 1: Retract portal rings cleanly while engines illuminate
-    tl.to([portalsLayerRef.current, mobilePortalsRef.current], {
-      opacity: 0,
-      scale: 0.92,
-      duration: 0.55,
-      ease: 'power2.inOut',
-    });
-
-    // Gradually illuminate engine plasma shaders & thruster flares
-    tl.to(
-      uniforms,
-      {
-        enginePower: 0.55,
-        duration: 2.1,
-        ease: 'power2.in',
-        onUpdate: () => {
-          setEnginePct(Math.round(uniforms.enginePower * 100));
-        },
-      },
-      0
-    );
-
-    tl.to(
-      engineGlowRefs.current,
-      {
-        opacity: 0.85,
-        scale: 1.5,
-        duration: 2.0,
-        ease: 'power2.in',
-      },
-      0.1
-    );
-
-    // Countdown cues
-    tl.call(
-      () => {
-        setCountdownText('T-02');
-        playCountdownBeep(soundEnabled, false);
-      },
-      undefined,
-      0.75
-    );
-    tl.call(
-      () => {
-        setCountdownText('T-01');
-        playCountdownBeep(soundEnabled, false);
-      },
-      undefined,
-      1.5
-    );
-
-    // Step 2: IGNITION & Hull Vibration (2.2s -> 3.2s)
-    tl.call(
-      () => {
-        setLaunchPhase('ignition');
-        setCountdownText('IGNITION');
-        playCountdownBeep(soundEnabled, true);
-        playEngineIgnition(soundEnabled);
-      },
-      undefined,
-      2.2
-    );
-
-    tl.to(
-      uniforms,
-      {
-        enginePower: 1.0,
-        duration: 0.85,
-        ease: 'power3.out',
-        onUpdate: () => {
-          setEnginePct(Math.round(uniforms.enginePower * 100));
-        },
-      },
-      2.2
-    );
-
-    tl.to(
-      engineGlowRefs.current,
-      {
-        opacity: 1,
-        scale: 2.25,
-        duration: 0.75,
-        ease: 'power2.out',
-      },
-      2.2
-    );
-
-    // Subtle multi-frame ship vibration tremor
-    const shakeTargets = [shipStageRef.current, mobileRocketRef.current];
-    for (let s = 0; s < 10; s++) {
-      const t = 2.25 + s * 0.08;
-      const amp = 3 + s * 0.45;
-      tl.to(
-        shakeTargets,
-        {
-          x: (s % 2 === 0 ? 1 : -1) * amp,
-          y: (s % 3 === 0 ? -1 : 1) * (amp * 0.65),
-          rotation: (s % 2 === 0 ? 0.35 : -0.35),
-          duration: 0.075,
-          ease: 'none',
-        },
-        t
-      );
-    }
-
-    // Step 3: Forward & Upward Acceleration + Camera Follow (3.1s -> 4.7s)
-    tl.call(
-      () => {
-        setLaunchPhase('accelerate');
-        setCountdownText(locale === 'en' ? 'DEPARTURE' : 'DÉPART');
-      },
-      undefined,
-      3.1
-    );
-
-    // Desktop Starship: pitch nose-up, surge forward/upward with camera tracking & motion blur
-    tl.to(
-      shipStageRef.current,
-      {
-        x: -110,
-        y: -155,
-        scale: 1.48,
-        rotation: -6.5,
-        filter: 'blur(2.5px) brightness(1.18)',
-        duration: 1.55,
-        ease: 'power3.in',
-      },
-      3.1
-    );
-
-    // Mobile Rocket: surge vertically upward off the launchpad
-    tl.to(
-      mobileRocketRef.current,
-      {
-        x: 0,
-        y: -340,
-        scale: 1.24,
-        rotation: 0,
-        filter: 'blur(2px) brightness(1.15)',
-        duration: 1.55,
-        ease: 'power3.in',
-      },
-      3.1
-    );
-
-    tl.to(
-      uniforms,
-      {
-        shipLiftY: 1.2,
-        warpIntensity: 0.45,
-        duration: 1.4,
-        ease: 'power2.in',
-      },
-      3.15
-    );
-
-    // Step 4: Hyperspace Warp-Speed Light-Trail Jump (4.6s -> 6.0s)
-    tl.call(
-      () => {
-        setLaunchPhase('hyperspace');
-        setCountdownText('HYPERSPACE');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion) {
         playHyperspaceBoom(soundEnabled);
-      },
-      undefined,
-      4.6
-    );
+        onSelectDeck(destination, false);
+        return;
+      }
 
-    tl.to(
-      shipStageRef.current,
-      {
-        x: -360,
-        y: -320,
-        scale: 0.25,
+      cleanupTimeline();
+      const uniforms = uniformStateRef.current;
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          setLaunchPhase('idle');
+          onSelectDeck(destination, destination !== 'holodeck');
+        },
+      });
+      timelineRef.current = tl;
+
+      // Retract circular portals cleanly
+      tl.to([portalsLayerRef.current, mobilePortalsRef.current], {
         opacity: 0,
-        filter: 'blur(14px) brightness(1.8)',
-        duration: 0.95,
-        ease: 'power4.in',
-      },
-      4.6
-    );
+        scale: 0.92,
+        duration: fastMode ? 0.3 : 0.55,
+        ease: 'power2.inOut',
+      });
 
-    tl.to(
-      mobileRocketRef.current,
-      {
-        y: -900,
-        scale: 0.5,
-        opacity: 0,
-        filter: 'blur(12px) brightness(1.8)',
-        duration: 0.95,
-        ease: 'power4.in',
-      },
-      4.6
-    );
+      if (!fastMode) {
+        setLaunchPhase('countdown');
+        setCountdownText('T-03');
+        setEnginePct(18);
+        playCountdownBeep(soundEnabled, false);
 
-    tl.to(
-      uniforms,
-      {
-        warpIntensity: 1.0,
-        duration: 0.85,
-        ease: 'expo.in',
-      },
-      4.55
-    );
+        tl.to(
+          uniforms,
+          {
+            enginePower: 0.55,
+            duration: 2.0,
+            ease: 'power2.in',
+            onUpdate: () => setEnginePct(Math.round(uniforms.enginePower * 100)),
+          },
+          0
+        );
+        tl.to(
+          engineGlowRefs.current,
+          { opacity: 0.85, scale: 1.5, duration: 1.9, ease: 'power2.in' },
+          0.1
+        );
 
-    // Smooth luminous warp flash bridging into the destination deck
-    tl.to(
-      flashRef.current,
-      {
-        opacity: 0.92,
-        duration: 0.42,
-        ease: 'power2.in',
-      },
-      5.25
-    );
-  }, [cleanupTimeline, launchPhase, locale, onSelectDeck, soundEnabled]);
+        tl.call(
+          () => {
+            setCountdownText('T-02');
+            playCountdownBeep(soundEnabled, false);
+          },
+          undefined,
+          0.7
+        );
+        tl.call(
+          () => {
+            setCountdownText('T-01');
+            playCountdownBeep(soundEnabled, false);
+          },
+          undefined,
+          1.4
+        );
+      }
+
+      const ignStart = fastMode ? 0.15 : 2.1;
+      const accelStart = fastMode ? 0.75 : 3.0;
+      const warpStart = fastMode ? 1.55 : 4.5;
+      const flashStart = fastMode ? 2.05 : 5.15;
+
+      tl.call(
+        () => {
+          setLaunchPhase('ignition');
+          setCountdownText('IGNITION');
+          playCountdownBeep(soundEnabled, true);
+          playEngineIgnition(soundEnabled);
+        },
+        undefined,
+        ignStart
+      );
+
+      tl.to(
+        uniforms,
+        {
+          enginePower: 1.0,
+          duration: fastMode ? 0.55 : 0.85,
+          ease: 'power3.out',
+          onUpdate: () => setEnginePct(Math.round(uniforms.enginePower * 100)),
+        },
+        ignStart
+      );
+
+      tl.to(
+        engineGlowRefs.current,
+        { opacity: 1, scale: 2.25, duration: fastMode ? 0.5 : 0.75, ease: 'power2.out' },
+        ignStart
+      );
+
+      const shakeSteps = fastMode ? 6 : 10;
+      const shakeTargets = [shipStageRef.current, mobileRocketRef.current];
+      for (let s = 0; s < shakeSteps; s++) {
+        const t = ignStart + 0.04 + s * 0.075;
+        const amp = 3 + s * 0.45;
+        tl.to(
+          shakeTargets,
+          {
+            x: (s % 2 === 0 ? 1 : -1) * amp,
+            y: (s % 3 === 0 ? -1 : 1) * (amp * 0.65),
+            rotation: s % 2 === 0 ? 0.35 : -0.35,
+            duration: 0.07,
+            ease: 'none',
+          },
+          t
+        );
+      }
+
+      tl.call(
+        () => {
+          setLaunchPhase('accelerate');
+          setCountdownText(locale === 'en' ? 'DEPARTURE' : 'DÉPART');
+        },
+        undefined,
+        accelStart
+      );
+
+      tl.to(
+        shipStageRef.current,
+        {
+          x: -115,
+          y: -155,
+          scale: 1.48,
+          rotation: -6.5,
+          filter: 'blur(2.5px) brightness(1.18)',
+          duration: fastMode ? 0.85 : 1.5,
+          ease: 'power3.in',
+        },
+        accelStart
+      );
+
+      tl.to(
+        mobileRocketRef.current,
+        {
+          x: 0,
+          y: -340,
+          scale: 1.24,
+          rotation: 0,
+          filter: 'blur(2px) brightness(1.15)',
+          duration: fastMode ? 0.85 : 1.5,
+          ease: 'power3.in',
+        },
+        accelStart
+      );
+
+      tl.to(
+        uniforms,
+        {
+          shipLiftY: 1.2,
+          warpIntensity: 0.45,
+          duration: fastMode ? 0.75 : 1.35,
+          ease: 'power2.in',
+        },
+        accelStart + 0.05
+      );
+
+      tl.call(
+        () => {
+          setLaunchPhase('hyperspace');
+          setCountdownText('HYPERSPACE');
+          playHyperspaceBoom(soundEnabled);
+        },
+        undefined,
+        warpStart
+      );
+
+      tl.to(
+        shipStageRef.current,
+        {
+          x: -360,
+          y: -320,
+          scale: 0.25,
+          opacity: 0,
+          filter: 'blur(14px) brightness(1.8)',
+          duration: fastMode ? 0.65 : 0.95,
+          ease: 'power4.in',
+        },
+        warpStart
+      );
+
+      tl.to(
+        mobileRocketRef.current,
+        {
+          y: -900,
+          scale: 0.5,
+          opacity: 0,
+          filter: 'blur(12px) brightness(1.8)',
+          duration: fastMode ? 0.65 : 0.95,
+          ease: 'power4.in',
+        },
+        warpStart
+      );
+
+      tl.to(
+        uniforms,
+        {
+          warpIntensity: 1.0,
+          duration: fastMode ? 0.55 : 0.85,
+          ease: 'expo.in',
+        },
+        warpStart - 0.05
+      );
+
+      tl.to(
+        flashRef.current,
+        {
+          opacity: 0.92,
+          duration: 0.38,
+          ease: 'power2.in',
+        },
+        flashStart
+      );
+    },
+    [cleanupTimeline, launchPhase, locale, onSelectDeck, soundEnabled]
+  );
+
+  // Automatic launch immediately after the 5-second flag intro finishes
+  useEffect(() => {
+    if (autoLaunch && launchPhase === 'idle') {
+      onAutoLaunchConsumed?.();
+      const t = window.setTimeout(() => {
+        startLaunchSequence('engineering', false);
+      }, 250);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [autoLaunch, launchPhase, onAutoLaunchConsumed, startLaunchSequence]);
 
   // Keyboard shortcuts: Enter/Space to launch when idle; Escape/S to skip when launching
   useEffect(() => {
@@ -569,7 +579,7 @@ export function StarshipHub({
                 key={node.id}
                 type="button"
                 disabled={isLaunching}
-                onClick={() => onSelectDeck(node.id)}
+                onClick={() => startLaunchSequence(node.id, true)}
                 onMouseEnter={() => {
                   setHoveredNode(node.id);
                   playHoverBlip(soundEnabled);
@@ -639,7 +649,7 @@ export function StarshipHub({
                 key={`mob-${id}`}
                 type="button"
                 disabled={isLaunching}
-                onClick={() => onSelectDeck(id)}
+                onClick={() => startLaunchSequence(id, true)}
                 style={{ top: `${topPct}%` }}
                 className="group absolute left-1/2 -translate-x-1/2 -translate-y-1/2 focus:outline-none active:scale-95"
                 aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
@@ -672,7 +682,7 @@ export function StarshipHub({
         <div className="fixed bottom-16 left-1/2 z-30 -translate-x-1/2 sm:bottom-14">
           <button
             type="button"
-            onClick={startLaunchSequence}
+            onClick={() => startLaunchSequence('engineering', false)}
             className="group inline-flex items-center gap-2.5 rounded-full border border-cyan-300/55 bg-[#061326]/85 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.2em] text-cyan-100 shadow-[0_0_28px_rgba(56,189,248,0.35)] backdrop-blur-xl transition-all hover:scale-105 hover:border-cyan-200 hover:bg-cyan-400 hover:text-slate-950 hover:shadow-[0_0_36px_rgba(56,189,248,0.75)] active:scale-95"
           >
             <Rocket className="h-3.5 w-3.5 text-cyan-300 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-slate-950" />
@@ -684,9 +694,15 @@ export function StarshipHub({
           {/* Futuristic Countdown & Engine Telemetry Reticle */}
           <div className="mt-6 flex flex-col items-center">
             <div className="rounded-full border border-cyan-300/45 bg-[#040c1b]/80 px-5 py-2 backdrop-blur-xl">
-              <div className="flex items-center gap-3 font-mono text-xs tracking-[0.26em] text-cyan-200">
+              <div className="flex flex-wrap items-center justify-center gap-3 font-mono text-xs tracking-[0.24em] text-cyan-200">
                 <span className="h-2 w-2 animate-ping rounded-full bg-cyan-300" />
                 <span className="text-sm font-bold text-white sm:text-base">{countdownText}</span>
+                {targetLabel && (
+                  <>
+                    <span className="text-slate-400">→</span>
+                    <span className="text-[11px] font-semibold text-amber-300">{targetLabel}</span>
+                  </>
+                )}
                 <span className="text-slate-400">|</span>
                 <span className="text-[10px] text-cyan-300">WARP CORE {enginePct}%</span>
               </div>

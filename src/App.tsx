@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BridgeDeck } from './components/BridgeDeck';
 import { CommandPalette } from './components/CommandPalette';
 import { EngineeringDeck } from './components/EngineeringDeck';
-import { EthiopianWaveBackdrop } from './components/EthiopianWaveBackdrop';
+import { FlagIntroLoader } from './components/FlagIntroLoader';
 import { HolodeckDeck } from './components/HolodeckDeck';
 import { LegalModal } from './components/LegalModal';
 import { ProjectDetailModal } from './components/ProjectDetailModal';
@@ -16,6 +16,9 @@ import type { DeckView, EngineeringProject, Locale } from './data/starshipData';
 import { playWarpTransition } from './utils/soundFx';
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
+  const [autoLaunch, setAutoLaunch] = useState(false);
+
   const [activeDeck, setActiveDeck] = useState<DeckView>('hub');
   const [warpTarget, setWarpTarget] = useState<DeckView | null>(null);
   const [locale, setLocale] = useState<Locale>('en');
@@ -24,38 +27,38 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<EngineeringProject | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [legalOpen, setLegalOpen] = useState(false);
-  const [flagActive, setFlagActive] = useState(true);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setFlagActive(false);
-    }, 10000);
-    return () => clearTimeout(timer);
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
+    setAutoLaunch(true);
   }, []);
 
-  const navigateWithWarp = (target: DeckView, skipOverlay = false) => {
-    if (target === activeDeck) return;
-    if (skipOverlay) {
-      setActiveDeck(target);
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-      return;
-    }
+  const navigateWithWarp = useCallback(
+    (target: DeckView, skipOverlay = false) => {
+      if (target === activeDeck) return;
+      if (skipOverlay) {
+        setActiveDeck(target);
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        return;
+      }
 
-    playWarpTransition(soundEnabled);
-    setWarpTarget(target);
+      playWarpTransition(soundEnabled);
+      setWarpTarget(target);
 
-    const delay = target === 'holodeck' ? 680 : 280;
-    const clearDelay = target === 'holodeck' ? 920 : 520;
+      const delay = target === 'holodeck' ? 680 : 280;
+      const clearDelay = target === 'holodeck' ? 920 : 520;
 
-    setTimeout(() => {
-      setActiveDeck(target);
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    }, delay);
+      setTimeout(() => {
+        setActiveDeck(target);
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }, delay);
 
-    setTimeout(() => {
-      setWarpTarget(null);
-    }, clearDelay);
-  };
+      setTimeout(() => {
+        setWarpTarget(null);
+      }, clearDelay);
+    },
+    [activeDeck, soundEnabled]
+  );
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -78,51 +81,41 @@ export default function App() {
         highContrast ? 'brightness-110 contrast-105' : ''
       }`}
     >
-      {/* Animated waving Ethiopian flag curves + subtle edge tricolor rail */}
-      <EthiopianWaveBackdrop subtle={activeDeck !== 'hub'} />
-      {activeDeck !== 'hub' && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed left-0 top-0 bottom-0 z-30 w-[3px] tricolor-rail opacity-80"
+      {/* 5-Second Opening Waving Flag Loader (plays ONLY on initial portfolio load) */}
+      {showIntro && <FlagIntroLoader locale={locale} onComplete={handleIntroComplete} />}
+
+      {/* Original Space Starfield & Streaks after 5s Flag Intro completes */}
+      {!showIntro && (
+        <StarfieldCanvas
+          warpActive={warpTarget !== null}
+          horizontalStreaks={activeDeck === 'hub'}
+          flagActive={false}
         />
       )}
 
-      {/* Waving Ethiopian flag fades out smoothly after 10s to original stars */}
-      <EthiopianWaveBackdrop active={flagActive} subtle={activeDeck !== 'hub'} />
-      {activeDeck !== 'hub' && (
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none fixed left-0 top-0 bottom-0 z-30 w-[3px] tricolor-rail transition-opacity duration-1000 ${
-            flagActive ? 'opacity-80' : 'opacity-0'
-          }`}
+      {!showIntro && (
+        <TopHudBar
+          activeDeck={activeDeck}
+          locale={locale}
+          soundEnabled={soundEnabled}
+          highContrast={highContrast}
+          onBackToShip={() => navigateWithWarp('hub')}
+          onSelectDeck={navigateWithWarp}
+          onToggleLocale={() => setLocale((prev) => (prev === 'en' ? 'fr' : 'en'))}
+          onToggleSound={() => setSoundEnabled((prev) => !prev)}
+          onToggleContrast={() => setHighContrast((prev) => !prev)}
+          onOpenPalette={() => setPaletteOpen(true)}
         />
       )}
-
-      <StarfieldCanvas
-        warpActive={warpTarget !== null}
-        horizontalStreaks={activeDeck === 'hub'}
-        flagActive={flagActive}
-      />
-
-      <TopHudBar
-        activeDeck={activeDeck}
-        locale={locale}
-        soundEnabled={soundEnabled}
-        highContrast={highContrast}
-        onBackToShip={() => navigateWithWarp('hub')}
-        onSelectDeck={navigateWithWarp}
-        onToggleLocale={() => setLocale((prev) => (prev === 'en' ? 'fr' : 'en'))}
-        onToggleSound={() => setSoundEnabled((prev) => !prev)}
-        onToggleContrast={() => setHighContrast((prev) => !prev)}
-        onOpenPalette={() => setPaletteOpen(true)}
-      />
 
       <main className="relative z-10">
-        {activeDeck === 'hub' && (
+        {activeDeck === 'hub' && !showIntro && (
           <StarshipHub
             locale={locale}
             soundEnabled={soundEnabled}
-            flagActive={flagActive}
+            flagActive={false}
+            autoLaunch={autoLaunch}
+            onAutoLaunchConsumed={() => setAutoLaunch(false)}
             onSelectDeck={navigateWithWarp}
             onOpenLegal={() => setLegalOpen(true)}
           />
