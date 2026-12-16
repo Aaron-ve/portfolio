@@ -38,10 +38,10 @@ const HYPERSPACE_FRAGMENT = `
     float dist = length(centered);
     float angle = atan(centered.y, centered.x);
 
-    // Custom radial hyperspace tunnel rays
+    // Custom radial hyperspace tunnel rays (paced for smooth readable light passage)
     float rayIndex = floor((angle + 3.14159265) * 42.0);
     float raySeed = hash(vec2(rayIndex, 7.3));
-    float rayPhase = fract(raySeed * 13.7 + uTime * (1.6 + raySeed * 2.4) * (0.4 + uWarpIntensity * 2.2));
+    float rayPhase = fract(raySeed * 13.7 + uTime * (0.72 + raySeed * 1.05) * (0.25 + uWarpIntensity * 1.1));
     float rayStreak = smoothstep(0.18, 0.0, abs(dist - rayPhase * 1.35)) * smoothstep(0.05, 0.45, dist);
     float angularMask = pow(abs(sin(angle * 42.0 + raySeed * 6.28)), 6.0);
 
@@ -179,13 +179,13 @@ export function DepartureShaderCanvas({
       if (activeRef.current && trailFactor > 0.01) {
         const posAttr = lineGeo.getAttribute('position') as THREE.BufferAttribute;
         const arr = posAttr.array as Float32Array;
-        const speedMult = 12 + state.enginePower * 35 + state.warpIntensity * 175;
-        const tailLen = 0.6 + state.enginePower * 4.5 + state.warpIntensity * 28;
+        const speedMult = 8 + state.enginePower * 18 + state.warpIntensity * 72;
+        const tailLen = 0.7 + state.enginePower * 4.5 + state.warpIntensity * 24;
 
         // Cinematic camera FOV kick during hyperspace acceleration
-        const targetFov = 68 + state.warpIntensity * 34;
+        const targetFov = 68 + state.warpIntensity * 28;
         if (Math.abs(camera.fov - targetFov) > 0.1) {
-          camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.12);
+          camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.06);
           camera.updateProjectionMatrix();
         }
 

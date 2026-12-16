@@ -24,7 +24,11 @@ interface StarshipHubProps {
   flagActive: boolean;
   autoLaunch?: boolean;
   onAutoLaunchConsumed?: () => void;
-  onSelectDeck: (deck: Exclude<DeckView, 'hub'>, skipOverlay?: boolean) => void;
+  onSelectDeck: (
+    deck: Exclude<DeckView, 'hub'>,
+    skipOverlay?: boolean,
+    triggerFireworks?: boolean
+  ) => void;
   onOpenLegal: () => void;
 }
 
@@ -211,7 +215,7 @@ export function StarshipHub({
   const skipSequence = useCallback(() => {
     cleanupTimeline();
     setLaunchPhase('idle');
-    onSelectDeck(targetDeckRef.current, true);
+    onSelectDeck(targetDeckRef.current, true, true);
   }, [cleanupTimeline, onSelectDeck]);
 
   const startLaunchSequence = useCallback(
@@ -225,7 +229,7 @@ export function StarshipHub({
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReducedMotion) {
         playHyperspaceBoom(soundEnabled);
-        onSelectDeck(destination, false);
+        onSelectDeck(destination, false, false);
         return;
       }
 
@@ -235,7 +239,7 @@ export function StarshipHub({
       const tl = gsap.timeline({
         onComplete: () => {
           setLaunchPhase('idle');
-          onSelectDeck(destination, destination !== 'holodeck');
+          onSelectDeck(destination, destination !== 'holodeck', true);
         },
       });
       timelineRef.current = tl;
@@ -288,10 +292,10 @@ export function StarshipHub({
         );
       }
 
-      const ignStart = fastMode ? 0.15 : 2.1;
-      const accelStart = fastMode ? 0.75 : 3.0;
-      const warpStart = fastMode ? 1.55 : 4.5;
-      const flashStart = fastMode ? 2.05 : 5.15;
+      const ignStart = fastMode ? 0.2 : 2.1;
+      const accelStart = fastMode ? 0.95 : 3.05;
+      const warpStart = fastMode ? 2.15 : 4.65;
+      const flashStart = fastMode ? 3.45 : 6.25;
 
       tl.call(
         () => {
@@ -356,8 +360,8 @@ export function StarshipHub({
           scale: 1.48,
           rotation: -6.5,
           filter: 'blur(2.5px) brightness(1.18)',
-          duration: fastMode ? 0.85 : 1.5,
-          ease: 'power3.in',
+          duration: fastMode ? 1.25 : 1.65,
+          ease: 'power2.inOut',
         },
         accelStart
       );
@@ -370,8 +374,8 @@ export function StarshipHub({
           scale: 1.24,
           rotation: 0,
           filter: 'blur(2px) brightness(1.15)',
-          duration: fastMode ? 0.85 : 1.5,
-          ease: 'power3.in',
+          duration: fastMode ? 1.25 : 1.65,
+          ease: 'power2.inOut',
         },
         accelStart
       );
@@ -381,12 +385,13 @@ export function StarshipHub({
         {
           shipLiftY: 1.2,
           warpIntensity: 0.45,
-          duration: fastMode ? 0.75 : 1.35,
-          ease: 'power2.in',
+          duration: fastMode ? 1.2 : 1.55,
+          ease: 'power2.inOut',
         },
         accelStart + 0.05
       );
 
+      // Step 4: Slower Cinematic Hyperspace Light Passage & Luminous Wipe
       tl.call(
         () => {
           setLaunchPhase('hyperspace');
@@ -405,8 +410,8 @@ export function StarshipHub({
           scale: 0.25,
           opacity: 0,
           filter: 'blur(14px) brightness(1.8)',
-          duration: fastMode ? 0.65 : 0.95,
-          ease: 'power4.in',
+          duration: fastMode ? 1.25 : 1.5,
+          ease: 'power3.inOut',
         },
         warpStart
       );
@@ -418,8 +423,8 @@ export function StarshipHub({
           scale: 0.5,
           opacity: 0,
           filter: 'blur(12px) brightness(1.8)',
-          duration: fastMode ? 0.65 : 0.95,
-          ease: 'power4.in',
+          duration: fastMode ? 1.25 : 1.5,
+          ease: 'power3.inOut',
         },
         warpStart
       );
@@ -428,20 +433,30 @@ export function StarshipHub({
         uniforms,
         {
           warpIntensity: 1.0,
-          duration: fastMode ? 0.55 : 0.85,
-          ease: 'expo.in',
+          duration: fastMode ? 1.35 : 1.65,
+          ease: 'power2.inOut',
         },
         warpStart - 0.05
       );
 
+      // Luminous light wipe builds smoothly and finishes cleanly before fireworks ignite
       tl.to(
         flashRef.current,
         {
-          opacity: 0.92,
-          duration: 0.38,
-          ease: 'power2.in',
+          opacity: 0.94,
+          duration: 0.72,
+          ease: 'power2.inOut',
         },
         flashStart
+      );
+      tl.to(
+        flashRef.current,
+        {
+          opacity: 0,
+          duration: 0.35,
+          ease: 'power2.out',
+        },
+        flashStart + 0.72
       );
     },
     [cleanupTimeline, launchPhase, locale, onSelectDeck, soundEnabled]

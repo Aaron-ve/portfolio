@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { BridgeDeck } from './components/BridgeDeck';
 import { CommandPalette } from './components/CommandPalette';
 import { EngineeringDeck } from './components/EngineeringDeck';
+import { FireworksOverlay } from './components/FireworksOverlay';
 import { FlagIntroLoader } from './components/FlagIntroLoader';
 import { HolodeckDeck } from './components/HolodeckDeck';
 import { LegalModal } from './components/LegalModal';
@@ -27,6 +28,7 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<EngineeringProject | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [legalOpen, setLegalOpen] = useState(false);
+  const [fireworksKey, setFireworksKey] = useState(0);
 
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
@@ -34,19 +36,22 @@ export default function App() {
   }, []);
 
   const navigateWithWarp = useCallback(
-    (target: DeckView, skipOverlay = false) => {
+    (target: DeckView, skipOverlay = false, triggerFireworks = false) => {
       if (target === activeDeck) return;
       if (skipOverlay) {
         setActiveDeck(target);
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        if (triggerFireworks) {
+          setFireworksKey((k) => k + 1);
+        }
         return;
       }
 
       playWarpTransition(soundEnabled);
       setWarpTarget(target);
 
-      const delay = target === 'holodeck' ? 680 : 280;
-      const clearDelay = target === 'holodeck' ? 920 : 520;
+      const delay = target === 'holodeck' ? 980 : 620;
+      const clearDelay = target === 'holodeck' ? 1400 : 1120;
 
       setTimeout(() => {
         setActiveDeck(target);
@@ -55,6 +60,9 @@ export default function App() {
 
       setTimeout(() => {
         setWarpTarget(null);
+        if (target !== 'hub') {
+          setFireworksKey((k) => k + 1);
+        }
       }, clearDelay);
     },
     [activeDeck, soundEnabled]
@@ -142,6 +150,8 @@ export default function App() {
       </main>
 
       <WarpOverlay targetDeck={warpTarget} />
+
+      <FireworksOverlay triggerKey={fireworksKey} soundEnabled={soundEnabled} />
 
       <ProjectDetailModal
         project={selectedProject}

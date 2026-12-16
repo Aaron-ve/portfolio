@@ -217,11 +217,11 @@
 }
 
 .animate-holodeck-zoom {
-  animation: holodeck-zoom 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: holodeck-zoom 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-warp-streak {
-  animation: warp-streak 0.52s ease-out forwards;
+  animation: warp-streak 1.15s ease-out forwards;
 }
 
 .animate-energy-flare {
