@@ -14,7 +14,6 @@ import {
 } from './DepartureShaderCanvas';
 import { MobileRocketBackdrop } from './MobileRocketStage';
 import { PortalLens } from './PortalLens';
-import { TechIcon } from './TechIcon';
 
 type LaunchPhase = 'idle' | 'countdown' | 'ignition' | 'accelerate' | 'hyperspace';
 
@@ -92,20 +91,6 @@ function getBandPalette(yPct: number, flagActive: boolean) {
       'border-red-200 bg-red-500 text-white shadow-[0_0_18px_rgba(239,68,68,0.8)]',
   };
 }
-
-const TECH_FOOTER_STRIP = [
-  { id: 'typescript', label: 'TypeScript' },
-  { id: 'react', label: 'React' },
-  { id: 'nextjs', label: 'Next.js' },
-  { id: 'tailwind', label: 'Tailwind CSS' },
-  { id: 'python', label: 'Python' },
-  { id: 'nodejs', label: 'Node.js' },
-  { id: 'supabase', label: 'Supabase' },
-  { id: 'docker', label: 'Docker' },
-  { id: 'figma', label: 'Figma' },
-  { id: 'git', label: 'GitHub' },
-  { id: 'openai', label: 'AI' },
-];
 
 export function CrystalSEmblem({
   className = 'h-9 w-9',
@@ -748,25 +733,10 @@ export function StarshipHub({
 
       {/* ================= BOTTOM HUD BAR ================= */}
       <footer
-        className={`fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-between gap-2 bg-gradient-to-t from-[#02050d] via-[#02050d]/85 to-transparent px-4 py-3 transition-opacity duration-300 sm:flex-row sm:px-6 ${
+        className={`fixed inset-x-0 bottom-0 z-30 flex items-center justify-center bg-gradient-to-t from-[#02050d] via-[#02050d]/85 to-transparent px-4 py-3 transition-opacity duration-300 sm:justify-end sm:px-6 ${
           isLaunching ? 'pointer-events-none opacity-25' : 'opacity-100'
         }`}
       >
-        <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-slate-300">
-          <span>{locale === 'en' ? 'Made with' : 'Fait avec'}</span>
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            {TECH_FOOTER_STRIP.map((tech) => (
-              <span
-                key={tech.id}
-                title={tech.label}
-                className="inline-flex h-5 w-5 items-center justify-center rounded transition hover:scale-125"
-              >
-                <TechIcon id={tech.id} className="h-4 w-4" />
-              </span>
-            ))}
-          </div>
-        </div>
-
         <button
           type="button"
           onClick={onOpenLegal}
