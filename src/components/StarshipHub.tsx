@@ -724,8 +724,8 @@ export function StarshipHub({
         <div ref={shipStageRef} className="absolute inset-0 will-change-transform">
           <div ref={bgRef} className="absolute inset-0 will-change-transform">
             <img
-              src="/images/uss-fullstack.jpg"
-              alt="Ethiopian Full Stack Developer Starship"
+              src="/images/ethiopia-fullstack.jpg"
+              alt="ETHIOPIA FULLSTACK Starship"
               className="h-full w-full object-cover object-center animate-float-ship"
               draggable={false}
             />
