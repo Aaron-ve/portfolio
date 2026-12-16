@@ -206,7 +206,7 @@ export function StarshipHub({
     const timers = new Set<number>();
     let cancelled = false;
     const HOLD_MS = 10000;
-    const QUEUE_BEAT_MS = 560;
+    const QUEUE_BEAT_MS = 3000;
 
     const schedule = (fn: () => void, delayMs: number) => {
       const id = window.setTimeout(() => {
