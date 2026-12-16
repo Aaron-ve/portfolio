@@ -4,6 +4,7 @@ import { playFireworkBurst } from '../utils/soundFx';
 interface FireworksOverlayProps {
   triggerKey: number;
   soundEnabled: boolean;
+  zClass?: string;
 }
 
 interface Rocket {
@@ -33,15 +34,19 @@ interface Spark {
 }
 
 const PALETTES = [
-  ['#38bdf8', '#e0f2fe'], // Ion Cyan + Starlight
-  ['#facc15', '#fef08a'], // Solar Gold
-  ['#34d399', '#a7f3d0'], // Emerald Plasma
-  ['#fb7185', '#fecdd3'], // Nebula Rose
-  ['#a78bfa', '#38bdf8'], // Warp Violet + Cyan
-  ['#4ade80', '#facc15'], // Emerald + Gold
+  ['#22c55e', '#86efac'], // Vibrant Green
+  ['#facc15', '#fef08a'], // Radiant Yellow / Gold
+  ['#ef4444', '#fca5a5'], // Brilliant Red
+  ['#22c55e', '#facc15'], // Green + Yellow
+  ['#facc15', '#ef4444'], // Yellow + Red
+  ['#ef4444', '#22c55e'], // Red + Green
 ];
 
-export function FireworksOverlay({ triggerKey, soundEnabled }: FireworksOverlayProps) {
+export function FireworksOverlay({
+  triggerKey,
+  soundEnabled,
+  zClass = 'z-40',
+}: FireworksOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const soundRef = useRef(soundEnabled);
 
@@ -271,7 +276,7 @@ export function FireworksOverlay({ triggerKey, soundEnabled }: FireworksOverlayP
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-40"
+      className={`pointer-events-none fixed inset-0 ${zClass}`}
     />
   );
 }

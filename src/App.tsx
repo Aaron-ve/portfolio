@@ -18,7 +18,7 @@ import { playWarpTransition } from './utils/soundFx';
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
-  const [autoLaunch, setAutoLaunch] = useState(false);
+  const [hubStreaksDone, setHubStreaksDone] = useState(false);
 
   const [activeDeck, setActiveDeck] = useState<DeckView>('hub');
   const [warpTarget, setWarpTarget] = useState<DeckView | null>(null);
@@ -32,8 +32,19 @@ export default function App() {
 
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
-    setAutoLaunch(true);
+    setHubStreaksDone(false);
   }, []);
+
+  // On Starship Hub: finish the star-like light pass within 5s and immediately launch Green/Red/Yellow Fireworks
+  useEffect(() => {
+    if (showIntro || activeDeck !== 'hub') return undefined;
+    setHubStreaksDone(false);
+    const timer = window.setTimeout(() => {
+      setHubStreaksDone(true);
+      setFireworksKey((k) => k + 1);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [showIntro, activeDeck]);
 
   const navigateWithWarp = useCallback(
     (target: DeckView, skipOverlay = false, triggerFireworks = false) => {
@@ -92,11 +103,12 @@ export default function App() {
       {/* 5-Second Opening Waving Flag Loader (plays ONLY on initial portfolio load) */}
       {showIntro && <FlagIntroLoader locale={locale} onComplete={handleIntroComplete} />}
 
-      {/* Original Space Starfield & Streaks after 5s Flag Intro completes */}
+      {/* Starfield & Light Streaks (finishes within 5s on Hub, then fires Green/Red/Yellow Fireworks) */}
       {!showIntro && (
         <StarfieldCanvas
           warpActive={warpTarget !== null}
           horizontalStreaks={activeDeck === 'hub'}
+          streaksSettled={activeDeck === 'hub' && hubStreaksDone}
           flagActive={false}
         />
       )}
@@ -122,8 +134,6 @@ export default function App() {
             locale={locale}
             soundEnabled={soundEnabled}
             flagActive={false}
-            autoLaunch={autoLaunch}
-            onAutoLaunchConsumed={() => setAutoLaunch(false)}
             onSelectDeck={navigateWithWarp}
             onOpenLegal={() => setLegalOpen(true)}
           />
@@ -151,7 +161,11 @@ export default function App() {
 
       <WarpOverlay targetDeck={warpTarget} />
 
-      <FireworksOverlay triggerKey={fireworksKey} soundEnabled={soundEnabled} />
+      <FireworksOverlay
+        triggerKey={fireworksKey}
+        soundEnabled={soundEnabled}
+        zClass={activeDeck === 'hub' ? 'z-[18]' : 'z-40'}
+      />
 
       <ProjectDetailModal
         project={selectedProject}

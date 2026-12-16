@@ -4,6 +4,7 @@ import { getWavingBandColor } from '../utils/flagWave';
 interface StarfieldCanvasProps {
   warpActive?: boolean;
   horizontalStreaks?: boolean;
+  streaksSettled?: boolean;
   flagActive?: boolean;
 }
 
@@ -21,18 +22,21 @@ interface StreakStar {
 export function StarfieldCanvas({
   warpActive = false,
   horizontalStreaks = false,
+  streaksSettled = false,
   flagActive = true,
 }: StarfieldCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const warpRef = useRef(warpActive);
   const horizRef = useRef(horizontalStreaks);
+  const settledRef = useRef(streaksSettled);
   const flagRef = useRef(flagActive);
 
   useEffect(() => {
     warpRef.current = warpActive;
     horizRef.current = horizontalStreaks;
+    settledRef.current = streaksSettled;
     flagRef.current = flagActive;
-  }, [warpActive, horizontalStreaks, flagActive]);
+  }, [warpActive, horizontalStreaks, streaksSettled, flagActive]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -69,6 +73,7 @@ export function StarfieldCanvas({
     window.addEventListener('resize', onResize);
 
     const start = performance.now();
+    let streakEase = 1;
     let rafId = 0;
 
     const render = (now: number) => {
@@ -103,9 +108,13 @@ export function StarfieldCanvas({
         }
         ctx.globalAlpha = 1;
       } else if (horizRef.current) {
+        // Smoothly finish star-like light streaks within 5s when streaksSettled turns true
+        const targetEase = settledRef.current ? 0 : 1;
+        streakEase += (targetEase - streakEase) * 0.04;
+
         for (const s of stars) {
-          if (!prefersReducedMotion) {
-            s.x -= s.speed;
+          if (!prefersReducedMotion && streakEase > 0.01) {
+            s.x -= s.speed * streakEase;
             if (s.x + s.length < 0) {
               s.x = width + Math.random() * 140;
               s.y = Math.random() * height;
@@ -115,18 +124,29 @@ export function StarfieldCanvas({
           const color = flagRef.current
             ? getWavingBandColor(s.x, s.y, width, height, timeSec)
             : s.originalHue;
-          const grad = ctx.createLinearGradient(s.x, s.y, s.x + s.length, s.y);
-          grad.addColorStop(0, color);
-          grad.addColorStop(0.4, color);
-          grad.addColorStop(1, 'transparent');
 
-          ctx.globalAlpha = s.opacity;
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = s.thickness;
-          ctx.beginPath();
-          ctx.moveTo(s.x, s.y);
-          ctx.lineTo(s.x + s.length, s.y);
-          ctx.stroke();
+          if (streakEase > 0.08) {
+            const curLen = Math.max(2, s.length * streakEase);
+            const grad = ctx.createLinearGradient(s.x, s.y, s.x + curLen, s.y);
+            grad.addColorStop(0, color);
+            grad.addColorStop(0.4, color);
+            grad.addColorStop(1, 'transparent');
+
+            ctx.globalAlpha = s.opacity;
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = s.thickness;
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(s.x + curLen, s.y);
+            ctx.stroke();
+          } else {
+            // Calm stationary starfield once 5s star-light pass finishes
+            ctx.globalAlpha = s.opacity * 0.55;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.thickness * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
         ctx.globalAlpha = 1;
       } else {
