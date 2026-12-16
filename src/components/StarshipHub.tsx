@@ -1075,7 +1075,7 @@ export function StarshipHub({
 
       {/* ================= BOTTOM HUD BAR ================= */}
       <footer
-        className={`fixed inset-x-0 bottom-0 z-30 flex items-center justify-center bg-gradient-to-t from-[#02050d] via-[#02050d]/85 to-transparent px-4 py-3 transition-opacity duration-300 sm:justify-end sm:px-6 ${
+        className={`fixed inset-x-0 bottom-0 z-30 flex items-center justify-end bg-gradient-to-t from-[#02050d] via-[#02050d]/85 to-transparent px-4 py-3 transition-opacity duration-300 sm:px-6 ${
           isLaunching ? 'pointer-events-none opacity-25' : 'opacity-100'
         }`}
       >

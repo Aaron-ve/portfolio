@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 import { BridgeDeck } from './components/BridgeDeck';
 import { CommandPalette } from './components/CommandPalette';
 import { EngineeringDeck } from './components/EngineeringDeck';
@@ -185,6 +186,8 @@ export default function App() {
       />
 
       <LegalModal open={legalOpen} locale={locale} onClose={() => setLegalOpen(false)} />
+
+      <BackgroundMusicPlayer soundEnabled={soundEnabled} locale={locale} visible={!showIntro} />
     </div>
   );
 }
