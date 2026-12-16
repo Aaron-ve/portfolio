@@ -1,0 +1,229 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ship-bg: #02050d;
+  --ship-accent: #38bdf8;
+  --ship-amber: #f59e0b;
+  --ship-grid-line: rgba(56, 189, 248, 0.065);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--ship-bg);
+    color: #f1f5f9;
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.blueprint-grid {
+  background-color: #040914;
+  background-image:
+    linear-gradient(to right, var(--ship-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ship-grid-line) 1px, transparent 1px);
+  background-size: 96px 96px;
+}
+
+.blueprint-crosshairs {
+  background-image: radial-gradient(circle at 0 0, rgba(56, 189, 248, 0.3) 1px, transparent 1.6px);
+  background-size: 96px 96px;
+}
+
+.hud-glass {
+  background: rgba(7, 13, 27, 0.84);
+  border: 1px solid rgba(250, 204, 21, 0.24);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 0 36px -12px rgba(250, 204, 21, 0.2);
+}
+
+.ethiopian-aura {
+  background: linear-gradient(
+    180deg,
+    rgba(7, 137, 48, 0.24) 0%,
+    rgba(16, 185, 129, 0.16) 33.33%,
+    rgba(252, 221, 9, 0.2) 33.34%,
+    rgba(250, 204, 21, 0.16) 66.66%,
+    rgba(218, 18, 26, 0.22) 66.67%,
+    rgba(239, 68, 68, 0.26) 100%
+  );
+}
+
+.tricolor-rail {
+  background: linear-gradient(
+    180deg,
+    #078930 0%,
+    #22c55e 33.33%,
+    #fcdd09 33.34%,
+    #facc15 66.66%,
+    #da121a 66.67%,
+    #ef4444 100%
+  );
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin-reverse-slow {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes float-ship {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1.01);
+  }
+  50% {
+    transform: translateY(-9px) scale(1.022);
+  }
+}
+
+@keyframes ship-arrive {
+  0% {
+    opacity: 0;
+    transform: scale(1.12) translateX(28px);
+    filter: brightness(1.3) blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+    filter: brightness(1) blur(0px);
+  }
+}
+
+@keyframes pulse-ring {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.25;
+  }
+}
+
+@keyframes holo-scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.75;
+  }
+  70% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(220%);
+    opacity: 0;
+  }
+}
+
+@keyframes deck-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes holodeck-zoom {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+    filter: brightness(0.9);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: brightness(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+    filter: brightness(1.5);
+  }
+}
+
+@keyframes warp-streak {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes energy-flare {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 20s linear infinite;
+}
+
+.animate-spin-reverse-slow {
+  animation: spin-reverse-slow 26s linear infinite;
+}
+
+.animate-float-ship {
+  animation: ship-arrive 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards, float-ship 7s ease-in-out 1.1s infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.6s ease-in-out infinite;
+}
+
+.animate-holo-scan {
+  animation: holo-scan 2.4s ease-in-out infinite;
+}
+
+.animate-deck-enter {
+  animation: deck-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-holodeck-zoom {
+  animation: holodeck-zoom 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-warp-streak {
+  animation: warp-streak 0.52s ease-out forwards;
+}
+
+.animate-energy-flare {
+  animation: energy-flare 3.2s ease-in-out infinite;
+}

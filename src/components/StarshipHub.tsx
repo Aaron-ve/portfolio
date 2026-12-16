@@ -1,0 +1,748 @@
+import gsap from 'gsap';
+import { FastForward, Rocket } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { SHIP_NODES, type DeckView, type Locale, type ShipNode } from '../data/starshipData';
+import {
+  playCountdownBeep,
+  playEngineIgnition,
+  playHoverBlip,
+  playHyperspaceBoom,
+} from '../utils/soundFx';
+import {
+  DepartureShaderCanvas,
+  type DepartureUniformState,
+} from './DepartureShaderCanvas';
+import { MobileRocketBackdrop } from './MobileRocketStage';
+import { PortalLens } from './PortalLens';
+import { TechIcon } from './TechIcon';
+
+type LaunchPhase = 'idle' | 'countdown' | 'ignition' | 'accelerate' | 'hyperspace';
+
+interface StarshipHubProps {
+  locale: Locale;
+  soundEnabled: boolean;
+  flagActive: boolean;
+  onSelectDeck: (deck: Exclude<DeckView, 'hub'>, skipOverlay?: boolean) => void;
+  onOpenLegal: () => void;
+}
+
+const DESKTOP_POSITIONS: Record<ShipNode['id'], { x: number; y: number }> = {
+  shuttlebay: { x: 22, y: 55 },
+  bridge: { x: 35, y: 44 },
+  quarters: { x: 49.5, y: 41.5 },
+  engineering: { x: 58.5, y: 24.5 },
+  holodeck: { x: 59, y: 55 },
+};
+
+const MOBILE_VERTICAL_ORDER: { id: ShipNode['id']; topPct: number }[] = [
+  { id: 'bridge', topPct: 10 },
+  { id: 'shuttlebay', topPct: 26.5 },
+  { id: 'holodeck', topPct: 43 },
+  { id: 'quarters', topPct: 59.5 },
+  { id: 'engineering', topPct: 76 },
+];
+
+const ORIGINAL_CYAN_PALETTE = {
+  border: 'border-cyan-300/90',
+  hoverBorder: 'border-cyan-200',
+  shadow: 'shadow-[0_0_24px_rgba(56,189,248,0.65)]',
+  hoverShadow: 'shadow-[0_0_42px_rgba(56,189,248,0.95)]',
+  pill: 'border-sky-400/35 bg-[#091830]/92 text-sky-100',
+  hoverPill:
+    'border-cyan-200 bg-cyan-400 text-slate-950 shadow-[0_0_18px_rgba(56,189,248,0.75)]',
+};
+
+function getBandPalette(yPct: number, flagActive: boolean) {
+  if (!flagActive) return ORIGINAL_CYAN_PALETTE;
+  if (yPct < 33.33) {
+    return {
+      border: 'border-emerald-400/90',
+      hoverBorder: 'border-emerald-200',
+      shadow: 'shadow-[0_0_24px_rgba(34,197,94,0.65)]',
+      hoverShadow: 'shadow-[0_0_42px_rgba(34,197,94,0.95)]',
+      pill: 'border-emerald-400/45 bg-[#061f12]/90 text-emerald-100',
+      hoverPill:
+        'border-emerald-200 bg-emerald-400 text-slate-950 shadow-[0_0_18px_rgba(34,197,94,0.8)]',
+    };
+  }
+  if (yPct < 66.66) {
+    return {
+      border: 'border-yellow-400/90',
+      hoverBorder: 'border-yellow-200',
+      shadow: 'shadow-[0_0_24px_rgba(250,204,21,0.62)]',
+      hoverShadow: 'shadow-[0_0_42px_rgba(250,204,21,0.95)]',
+      pill: 'border-yellow-400/45 bg-[#1f1a06]/90 text-yellow-100',
+      hoverPill:
+        'border-yellow-200 bg-yellow-400 text-slate-950 shadow-[0_0_18px_rgba(250,204,21,0.8)]',
+    };
+  }
+  return {
+    border: 'border-red-400/90',
+    hoverBorder: 'border-red-200',
+    shadow: 'shadow-[0_0_24px_rgba(239,68,68,0.65)]',
+    hoverShadow: 'shadow-[0_0_42px_rgba(239,68,68,0.95)]',
+    pill: 'border-red-400/45 bg-[#220709]/90 text-red-100',
+    hoverPill:
+      'border-red-200 bg-red-500 text-white shadow-[0_0_18px_rgba(239,68,68,0.8)]',
+  };
+}
+
+const TECH_FOOTER_STRIP = [
+  { id: 'typescript', label: 'TypeScript' },
+  { id: 'react', label: 'React' },
+  { id: 'nextjs', label: 'Next.js' },
+  { id: 'tailwind', label: 'Tailwind CSS' },
+  { id: 'python', label: 'Python' },
+  { id: 'nodejs', label: 'Node.js' },
+  { id: 'supabase', label: 'Supabase' },
+  { id: 'docker', label: 'Docker' },
+  { id: 'figma', label: 'Figma' },
+  { id: 'git', label: 'GitHub' },
+  { id: 'openai', label: 'AI' },
+];
+
+export function CrystalSEmblem({
+  className = 'h-9 w-9',
+  flagActive = false,
+}: {
+  className?: string;
+  flagActive?: boolean;
+}) {
+  return (
+    <svg viewBox="0 0 48 56" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="sCrystalEthiopian" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#22c55e" />
+          <stop offset="33.3%" stopColor="#22c55e" />
+          <stop offset="33.4%" stopColor="#facc15" />
+          <stop offset="66.6%" stopColor="#facc15" />
+          <stop offset="66.7%" stopColor="#ef4444" />
+          <stop offset="100%" stopColor="#ef4444" />
+        </linearGradient>
+        <linearGradient id="sCrystalCyan" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#a5f3fc" />
+          <stop offset="50%" stopColor="#38bdf8" />
+          <stop offset="100%" stopColor="#2563eb" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M24 3 L41 13 L29 21 L18 15 L18 22 L38 33 L38 44 L24 53 L7 43 L19 35 L30 41 L30 34 L10 23 L10 12 Z"
+        fill={flagActive ? 'url(#sCrystalEthiopian)' : 'url(#sCrystalCyan)'}
+        stroke={flagActive ? '#fef08a' : '#bae6fd'}
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function StarshipHub({
+  locale,
+  soundEnabled,
+  flagActive,
+  onSelectDeck,
+  onOpenLegal,
+}: StarshipHubProps) {
+  const [hoveredNode, setHoveredNode] = useState<ShipNode['id'] | null>(null);
+  const [launchPhase, setLaunchPhase] = useState<LaunchPhase>('idle');
+  const [countdownText, setCountdownText] = useState('T-03');
+  const [enginePct, setEnginePct] = useState(0);
+
+  const bgRef = useRef<HTMLDivElement | null>(null);
+  const shipStageRef = useRef<HTMLDivElement | null>(null);
+  const mobileRocketRef = useRef<HTMLDivElement | null>(null);
+  const portalsLayerRef = useRef<HTMLDivElement | null>(null);
+  const mobilePortalsRef = useRef<HTMLDivElement | null>(null);
+  const engineGlowRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const flashRef = useRef<HTMLDivElement | null>(null);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+
+  const uniformStateRef = useRef<DepartureUniformState>({
+    enginePower: 0,
+    warpIntensity: 0,
+    shipLiftY: 0,
+  });
+
+  const targetTilt = useRef({ rx: 0, ry: 0, tx: 0, ty: 0 });
+  const currentTilt = useRef({ rx: 0, ry: 0, tx: 0, ty: 0 });
+
+  const isLaunching = launchPhase !== 'idle';
+
+  // Idle mouse parallax loop (paused automatically during launch sequence)
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      if (!isLaunching) {
+        const c = currentTilt.current;
+        const t = targetTilt.current;
+        c.rx += (t.rx - c.rx) * 0.06;
+        c.ry += (t.ry - c.ry) * 0.06;
+        c.tx += (t.tx - c.tx) * 0.06;
+        c.ty += (t.ty - c.ty) * 0.06;
+
+        if (bgRef.current) {
+          bgRef.current.style.transform = `scale(1.06) perspective(1400px) translate3d(${c.tx}px, ${c.ty}px, 0) rotateX(${c.rx}deg) rotateY(${c.ry}deg)`;
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [isLaunching]);
+
+  const cleanupTimeline = useCallback(() => {
+    if (timelineRef.current) {
+      timelineRef.current.kill();
+      timelineRef.current = null;
+    }
+    uniformStateRef.current = { enginePower: 0, warpIntensity: 0, shipLiftY: 0 };
+  }, []);
+
+  useEffect(() => {
+    return () => cleanupTimeline();
+  }, [cleanupTimeline]);
+
+  const skipSequence = useCallback(() => {
+    cleanupTimeline();
+    setLaunchPhase('idle');
+    onSelectDeck('engineering', true);
+  }, [cleanupTimeline, onSelectDeck]);
+
+  const startLaunchSequence = useCallback(() => {
+    if (launchPhase !== 'idle') return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      playHyperspaceBoom(soundEnabled);
+      onSelectDeck('engineering', false);
+      return;
+    }
+
+    cleanupTimeline();
+    setLaunchPhase('countdown');
+    setCountdownText('T-03');
+    setEnginePct(18);
+    playCountdownBeep(soundEnabled, false);
+
+    const uniforms = uniformStateRef.current;
+    const tl = gsap.timeline({
+      onComplete: () => {
+        setLaunchPhase('idle');
+        onSelectDeck('engineering', true);
+      },
+    });
+    timelineRef.current = tl;
+
+    // Step 1: Retract portal rings cleanly while engines illuminate
+    tl.to([portalsLayerRef.current, mobilePortalsRef.current], {
+      opacity: 0,
+      scale: 0.92,
+      duration: 0.55,
+      ease: 'power2.inOut',
+    });
+
+    // Gradually illuminate engine plasma shaders & thruster flares
+    tl.to(
+      uniforms,
+      {
+        enginePower: 0.55,
+        duration: 2.1,
+        ease: 'power2.in',
+        onUpdate: () => {
+          setEnginePct(Math.round(uniforms.enginePower * 100));
+        },
+      },
+      0
+    );
+
+    tl.to(
+      engineGlowRefs.current,
+      {
+        opacity: 0.85,
+        scale: 1.5,
+        duration: 2.0,
+        ease: 'power2.in',
+      },
+      0.1
+    );
+
+    // Countdown cues
+    tl.call(
+      () => {
+        setCountdownText('T-02');
+        playCountdownBeep(soundEnabled, false);
+      },
+      undefined,
+      0.75
+    );
+    tl.call(
+      () => {
+        setCountdownText('T-01');
+        playCountdownBeep(soundEnabled, false);
+      },
+      undefined,
+      1.5
+    );
+
+    // Step 2: IGNITION & Hull Vibration (2.2s -> 3.2s)
+    tl.call(
+      () => {
+        setLaunchPhase('ignition');
+        setCountdownText('IGNITION');
+        playCountdownBeep(soundEnabled, true);
+        playEngineIgnition(soundEnabled);
+      },
+      undefined,
+      2.2
+    );
+
+    tl.to(
+      uniforms,
+      {
+        enginePower: 1.0,
+        duration: 0.85,
+        ease: 'power3.out',
+        onUpdate: () => {
+          setEnginePct(Math.round(uniforms.enginePower * 100));
+        },
+      },
+      2.2
+    );
+
+    tl.to(
+      engineGlowRefs.current,
+      {
+        opacity: 1,
+        scale: 2.25,
+        duration: 0.75,
+        ease: 'power2.out',
+      },
+      2.2
+    );
+
+    // Subtle multi-frame ship vibration tremor
+    const shakeTargets = [shipStageRef.current, mobileRocketRef.current];
+    for (let s = 0; s < 10; s++) {
+      const t = 2.25 + s * 0.08;
+      const amp = 3 + s * 0.45;
+      tl.to(
+        shakeTargets,
+        {
+          x: (s % 2 === 0 ? 1 : -1) * amp,
+          y: (s % 3 === 0 ? -1 : 1) * (amp * 0.65),
+          rotation: (s % 2 === 0 ? 0.35 : -0.35),
+          duration: 0.075,
+          ease: 'none',
+        },
+        t
+      );
+    }
+
+    // Step 3: Forward & Upward Acceleration + Camera Follow (3.1s -> 4.7s)
+    tl.call(
+      () => {
+        setLaunchPhase('accelerate');
+        setCountdownText(locale === 'en' ? 'DEPARTURE' : 'DÉPART');
+      },
+      undefined,
+      3.1
+    );
+
+    // Desktop Starship: pitch nose-up, surge forward/upward with camera tracking & motion blur
+    tl.to(
+      shipStageRef.current,
+      {
+        x: -110,
+        y: -155,
+        scale: 1.48,
+        rotation: -6.5,
+        filter: 'blur(2.5px) brightness(1.18)',
+        duration: 1.55,
+        ease: 'power3.in',
+      },
+      3.1
+    );
+
+    // Mobile Rocket: surge vertically upward off the launchpad
+    tl.to(
+      mobileRocketRef.current,
+      {
+        x: 0,
+        y: -340,
+        scale: 1.24,
+        rotation: 0,
+        filter: 'blur(2px) brightness(1.15)',
+        duration: 1.55,
+        ease: 'power3.in',
+      },
+      3.1
+    );
+
+    tl.to(
+      uniforms,
+      {
+        shipLiftY: 1.2,
+        warpIntensity: 0.45,
+        duration: 1.4,
+        ease: 'power2.in',
+      },
+      3.15
+    );
+
+    // Step 4: Hyperspace Warp-Speed Light-Trail Jump (4.6s -> 6.0s)
+    tl.call(
+      () => {
+        setLaunchPhase('hyperspace');
+        setCountdownText('HYPERSPACE');
+        playHyperspaceBoom(soundEnabled);
+      },
+      undefined,
+      4.6
+    );
+
+    tl.to(
+      shipStageRef.current,
+      {
+        x: -360,
+        y: -320,
+        scale: 0.25,
+        opacity: 0,
+        filter: 'blur(14px) brightness(1.8)',
+        duration: 0.95,
+        ease: 'power4.in',
+      },
+      4.6
+    );
+
+    tl.to(
+      mobileRocketRef.current,
+      {
+        y: -900,
+        scale: 0.5,
+        opacity: 0,
+        filter: 'blur(12px) brightness(1.8)',
+        duration: 0.95,
+        ease: 'power4.in',
+      },
+      4.6
+    );
+
+    tl.to(
+      uniforms,
+      {
+        warpIntensity: 1.0,
+        duration: 0.85,
+        ease: 'expo.in',
+      },
+      4.55
+    );
+
+    // Smooth luminous warp flash bridging into the destination deck
+    tl.to(
+      flashRef.current,
+      {
+        opacity: 0.92,
+        duration: 0.42,
+        ease: 'power2.in',
+      },
+      5.25
+    );
+  }, [cleanupTimeline, launchPhase, locale, onSelectDeck, soundEnabled]);
+
+  // Keyboard shortcuts: Enter/Space to launch when idle; Escape/S to skip when launching
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (launchPhase === 'idle') {
+        if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) {
+          e.preventDefault();
+          startLaunchSequence();
+        }
+      } else if (e.key === 'Escape' || e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        skipSequence();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [launchPhase, skipSequence, startLaunchSequence]);
+
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (window.innerWidth < 640 || isLaunching) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    targetTilt.current = {
+      rx: ny * -2.8,
+      ry: nx * 3.4,
+      tx: nx * -14,
+      ty: ny * -10,
+    };
+  };
+
+  const handleMouseLeave = () => {
+    targetTilt.current = { rx: 0, ry: 0, tx: 0, ty: 0 };
+  };
+
+  const getNode = (id: ShipNode['id']) => SHIP_NODES.find((n) => n.id === id)!;
+
+  return (
+    <div
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative min-h-screen w-full overflow-hidden"
+    >
+      {/* Custom Three.js WebGL Engine Glow + Hyperspace Shader Layer */}
+      <DepartureShaderCanvas active={isLaunching} uniformStateRef={uniformStateRef} />
+
+      {/* ================= DESKTOP FULL-BLEED STARSHIP ================= */}
+      <div className="relative hidden h-screen w-full sm:block">
+        <div ref={shipStageRef} className="absolute inset-0 will-change-transform">
+          <div ref={bgRef} className="absolute inset-0 will-change-transform">
+            <img
+              src="/images/uss-fullstack.jpg"
+              alt="USS Fullstack Starship"
+              className="h-full w-full object-cover object-center animate-float-ship"
+              draggable={false}
+            />
+
+            {/* Deflector Dish Engine Glow (ignites intensely during launch) */}
+            <div
+              ref={(el) => {
+                engineGlowRefs.current[0] = el;
+              }}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[47%] top-[67%] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-300/45 blur-2xl animate-energy-flare"
+            />
+            {/* Upper Warp Nacelle Glow */}
+            <div
+              ref={(el) => {
+                engineGlowRefs.current[1] = el;
+              }}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[62%] top-[32%] h-16 w-48 -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-full bg-sky-400/35 blur-2xl animate-energy-flare"
+            />
+            {/* Lower Warp Nacelle Exhaust Flare */}
+            <div
+              ref={(el) => {
+                engineGlowRefs.current[2] = el;
+              }}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[78%] top-[44%] h-16 w-44 -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-full bg-cyan-400/30 blur-2xl animate-energy-flare"
+            />
+
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, transparent 44%, rgba(2, 5, 13, 0.45) 86%, rgba(2, 5, 13, 0.85) 100%)',
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Floating Top-Center "S" Crystal Emblem */}
+        <div className="pointer-events-none absolute left-1/2 top-4 z-20 -translate-x-1/2 animate-float-ship">
+          <CrystalSEmblem
+            flagActive={flagActive}
+            className="h-9 w-9 drop-shadow-[0_0_18px_rgba(56,189,248,0.85)]"
+          />
+        </div>
+
+        {/* 5 Crisp Circular Room-Portal Hotspots */}
+        <div ref={portalsLayerRef} className="relative z-20 h-full w-full">
+          {SHIP_NODES.map((node) => {
+            const pos = DESKTOP_POSITIONS[node.id];
+            const isHovered = hoveredNode === node.id;
+            const bandY =
+              node.id === 'engineering'
+                ? 24.5
+                : node.id === 'bridge' || node.id === 'quarters'
+                ? 44
+                : 72;
+            const palette = getBandPalette(bandY, flagActive);
+
+            return (
+              <button
+                key={node.id}
+                type="button"
+                disabled={isLaunching}
+                onClick={() => onSelectDeck(node.id)}
+                onMouseEnter={() => {
+                  setHoveredNode(node.id);
+                  playHoverBlip(soundEnabled);
+                }}
+                onMouseLeave={() => setHoveredNode(null)}
+                style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+                className="group absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none disabled:pointer-events-none"
+                aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
+              >
+                <div className="relative flex flex-col items-center">
+                  <div
+                    className={`relative h-20 w-20 overflow-hidden rounded-full border-2 transition-all duration-300 md:h-24 md:w-24 lg:h-[106px] lg:w-[106px] ${
+                      isHovered
+                        ? `scale-110 ${palette.hoverBorder} ${palette.hoverShadow}`
+                        : `${palette.border} ${palette.shadow}`
+                    }`}
+                  >
+                    <PortalLens id={node.id} />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-inset ring-white/25"
+                    />
+                  </div>
+
+                  <div
+                    className={`mt-2 inline-flex items-center gap-1.5 rounded-[4px] border px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] shadow-lg backdrop-blur-md transition-all duration-200 ${
+                      isHovered ? palette.hoverPill : palette.pill
+                    }`}
+                  >
+                    <span className="text-[9px] opacity-80">❖</span>
+                    <span>{isHovered ? node.hoverLabel[locale] : node.deckLabel[locale]}</span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ================= MOBILE VERTICAL ROCKET STAGE ================= */}
+      <div className="relative h-screen min-h-[700px] w-full overflow-hidden sm:hidden">
+        <div ref={mobileRocketRef} className="absolute inset-0 will-change-transform">
+          <MobileRocketBackdrop />
+          {/* Mobile Rocket Thruster Exhaust Glow */}
+          <div
+            ref={(el) => {
+              engineGlowRefs.current[3] = el;
+            }}
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[12%] left-1/2 h-28 w-28 -translate-x-1/2 rounded-full bg-cyan-400/35 blur-2xl"
+          />
+        </div>
+
+        <div className="pointer-events-none absolute left-4 top-[43%] z-20 -translate-y-1/2">
+          <CrystalSEmblem
+            flagActive={flagActive}
+            className="h-9 w-9 drop-shadow-[0_0_16px_rgba(56,189,248,0.85)]"
+          />
+        </div>
+
+        <div ref={mobilePortalsRef} className="relative z-20 h-full w-full">
+          {MOBILE_VERTICAL_ORDER.map(({ id, topPct }) => {
+            const node = getNode(id);
+            const palette = getBandPalette(topPct, flagActive);
+            return (
+              <button
+                key={`mob-${id}`}
+                type="button"
+                disabled={isLaunching}
+                onClick={() => onSelectDeck(id)}
+                style={{ top: `${topPct}%` }}
+                className="group absolute left-1/2 -translate-x-1/2 -translate-y-1/2 focus:outline-none active:scale-95"
+                aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
+              >
+                <div className="flex flex-col items-center">
+                  <div
+                    className={`relative h-[74px] w-[74px] overflow-hidden rounded-full border-2 ${palette.border} ${palette.shadow}`}
+                  >
+                    <PortalLens id={id} />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-inset ring-white/25"
+                    />
+                  </div>
+                  <div
+                    className={`mt-1.5 inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] shadow-md ${palette.pill}`}
+                  >
+                    <span className="text-[9px] opacity-80">❖</span>
+                    <span>{node.deckLabel[locale]}</span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ================= LAUNCH CONTROL HUD (START MISSION / COUNTDOWN / SKIP) ================= */}
+      {!isLaunching ? (
+        <div className="fixed bottom-16 left-1/2 z-30 -translate-x-1/2 sm:bottom-14">
+          <button
+            type="button"
+            onClick={startLaunchSequence}
+            className="group inline-flex items-center gap-2.5 rounded-full border border-cyan-300/55 bg-[#061326]/85 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.2em] text-cyan-100 shadow-[0_0_28px_rgba(56,189,248,0.35)] backdrop-blur-xl transition-all hover:scale-105 hover:border-cyan-200 hover:bg-cyan-400 hover:text-slate-950 hover:shadow-[0_0_36px_rgba(56,189,248,0.75)] active:scale-95"
+          >
+            <Rocket className="h-3.5 w-3.5 text-cyan-300 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-slate-950" />
+            <span>{locale === 'en' ? 'START MISSION' : 'LANCER LA MISSION'}</span>
+          </button>
+        </div>
+      ) : (
+        <div className="pointer-events-none fixed inset-0 z-40 flex flex-col items-center justify-between py-16">
+          {/* Futuristic Countdown & Engine Telemetry Reticle */}
+          <div className="mt-6 flex flex-col items-center">
+            <div className="rounded-full border border-cyan-300/45 bg-[#040c1b]/80 px-5 py-2 backdrop-blur-xl">
+              <div className="flex items-center gap-3 font-mono text-xs tracking-[0.26em] text-cyan-200">
+                <span className="h-2 w-2 animate-ping rounded-full bg-cyan-300" />
+                <span className="text-sm font-bold text-white sm:text-base">{countdownText}</span>
+                <span className="text-slate-400">|</span>
+                <span className="text-[10px] text-cyan-300">WARP CORE {enginePct}%</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Skip Animation Button */}
+          <div className="pointer-events-auto mb-2">
+            <button
+              type="button"
+              onClick={skipSequence}
+              className="inline-flex items-center gap-2 rounded-full border border-slate-600/80 bg-[#040a17]/85 px-4 py-2 font-mono text-[10px] tracking-[0.2em] text-slate-200 backdrop-blur-xl transition hover:border-cyan-300 hover:text-white"
+            >
+              <FastForward className="h-3.5 w-3.5 text-cyan-300" />
+              <span>{locale === 'en' ? 'SKIP SEQUENCE (ESC)' : 'PASSER (ESC)'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Bright Hyperspace Warp Flash Overlay */}
+      <div
+        ref={flashRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[45] bg-gradient-to-b from-cyan-100 via-sky-200 to-white opacity-0"
+      />
+
+      {/* ================= BOTTOM HUD BAR ================= */}
+      <footer
+        className={`fixed inset-x-0 bottom-0 z-30 flex flex-col items-center justify-between gap-2 bg-gradient-to-t from-[#02050d] via-[#02050d]/85 to-transparent px-4 py-3 transition-opacity duration-300 sm:flex-row sm:px-6 ${
+          isLaunching ? 'pointer-events-none opacity-25' : 'opacity-100'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-slate-300">
+          <span>{locale === 'en' ? 'Made with' : 'Fait avec'}</span>
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {TECH_FOOTER_STRIP.map((tech) => (
+              <span
+                key={tech.id}
+                title={tech.label}
+                className="inline-flex h-5 w-5 items-center justify-center rounded transition hover:scale-125"
+              >
+                <TechIcon id={tech.id} className="h-4 w-4" />
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenLegal}
+          className="font-mono text-[10px] tracking-[0.2em] text-slate-300 transition hover:text-yellow-300"
+        >
+          {locale === 'en' ? 'LEGAL NOTICES' : 'MENTIONS LÉGALES'}
+        </button>
+      </footer>
+    </div>
+  );
+}
