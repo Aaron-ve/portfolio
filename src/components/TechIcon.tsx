@@ -186,6 +186,176 @@ export function TechIcon({ id, className = 'h-4 w-4' }: TechIconProps) {
     );
   }
 
+  if (key === 'js' || key.includes('javascript')) {
+    return (
+      <svg viewBox="0 0 24 24" className={className}>
+        <rect x="2" y="2" width="20" height="20" rx="3.5" fill="#facc15" />
+        <path
+          d="M11 10.5v5.3c0 1.4-.8 2.2-2.2 2.2-.8 0-1.5-.2-2-.6l.7-1.4c.3.3.7.4 1.1.4.5 0 .8-.2.8-.9v-5H11Zm2 5.4c.5.3 1.2.6 2 .6.9 0 1.3-.3 1.3-.8 0-.5-.4-.8-1.4-1.1-1.3-.4-2.1-1-2.1-2.2 0-1.3 1-2.2 2.6-2.2.8 0 1.5.2 2 .5l-.5 1.4c-.4-.2-1-.4-1.5-.4-.7 0-1 .3-1 .7 0 .5.4.7 1.4 1 1.4.5 2.1 1.1 2.1 2.3 0 1.3-1 2.2-2.8 2.2-1 0-1.8-.3-2.3-.6l.2-1.4Z"
+          fill="#0f172a"
+        />
+      </svg>
+    );
+  }
+
+  if (key.includes('html')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <path d="M4 3h16l-1.5 15.5L12 21l-6.5-2.5L4 3Z" fill="#e34f26" />
+        <path d="M12 4.5v15l5.2-2L18.4 4.5H12Z" fill="#ef652a" />
+        <path d="M7.5 7.5h9l-.3 2H9.8l.2 2.2h6l-.6 4.8L12 17.6l-3.4-1.1-.2-2.3h2l.1 1 1.5.5 1.5-.5.2-1.8H8.1L7.5 7.5Z" fill="#ffffff" />
+      </svg>
+    );
+  }
+
+  if (key.includes('css')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <path d="M4 3h16l-1.5 15.5L12 21l-6.5-2.5L4 3Z" fill="#264de4" />
+        <path d="M12 4.5v15l5.2-2L18.4 4.5H12Z" fill="#2965f1" />
+        <path d="M7.5 7.5h9l-.3 2H9.8l.2 2.1h5.9l-.6 4.9L12 17.6l-3.4-1.1-.2-2.3h2l.1 1 1.5.5 1.5-.5.2-1.9H8.1l-.6-5.8Z" fill="#ffffff" />
+      </svg>
+    );
+  }
+
+  if (key.includes('express')) {
+    return (
+      <svg viewBox="0 0 24 24" className={className}>
+        <rect x="2.5" y="4" width="19" height="16" rx="4" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.4" />
+        <text x="12" y="15" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#f8fafc" fontFamily="monospace">
+          ex
+        </text>
+      </svg>
+    );
+  }
+
+  if (key.includes('firebase')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <path d="M5 18.5 7.8 4.2c.2-.8 1.2-.9 1.6-.2L12 8.8l3.5-5.6c.4-.7 1.4-.5 1.6.3L19 18.5 12 22l-7-3.5Z" fill="#f59e0b" />
+        <path d="M5 18.5 15.2 8.4c.5-.5 1.3-.3 1.5.4L19 18.5 12 22l-7-3.5Z" fill="#fbbf24" />
+      </svg>
+    );
+  }
+
+  if (key.includes('mysql') || key === 'sql' || key.includes('sqlite')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <ellipse cx="12" cy="6.5" rx="7" ry="2.8" stroke="#38bdf8" strokeWidth="1.6" fill="#082f49" />
+        <path d="M5 6.5v11c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-11" stroke="#38bdf8" strokeWidth="1.6" />
+        <path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" stroke="#facc15" strokeWidth="1.4" />
+      </svg>
+    );
+  }
+
+  if (key.includes('capacitor')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <path d="M12 3 4.5 10.5l3 3L15 6l-3-3ZM19.5 13.5 12 21l-3-3 7.5-7.5 3 3Z" fill="#38bdf8" />
+        <path d="M6.5 17.5 17.5 6.5" stroke="#bae6fd" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (key.includes('tensorflow') || key.includes('tfjs')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <path d="M12 3 4 7.5v3.2l5-2.8V21l3-1.7V9.5l3-1.7V13l3-1.7V6.2L12 3Z" fill="#fb923c" />
+        <path d="m12 3 8 4.5v3.2l-5-2.8V21l-3-1.7V3Z" fill="#f97316" />
+      </svg>
+    );
+  }
+
+  if (key.includes('websocket') || key === 'ws') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <circle cx="12" cy="12" r="8.5" stroke="#22d3ee" strokeWidth="1.5" strokeDasharray="3 2" />
+        <path d="M8 10h8l-2.5-2.5M16 14H8l2.5 2.5" stroke="#38bdf8" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
+  if (key.includes('rest') || key.includes('api')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <path d="M8 6C6.5 6 6 7 6 8.5v2c0 1-.8 1.5-1.8 1.5 1 0 1.8.5 1.8 1.5v2c0 1.5.5 2.5 2 2.5M16 6c1.5 0 2 1 2 2.5v2c0 1 .8 1.5 1.8 1.5-1 0-1.8.5-1.8 1.5v2c0 1.5-.5 2.5-2 2.5" stroke="#38bdf8" strokeWidth="1.7" strokeLinecap="round" />
+        <circle cx="12" cy="12" r="1.6" fill="#facc15" />
+      </svg>
+    );
+  }
+
+  if (key.includes('postman')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <circle cx="12" cy="12" r="9" fill="#ff6c37" />
+        <path d="m9 15 6-6m0 0h-4m4 0v4" stroke="#ffffff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
+  if (key.includes('vscode') || key.includes('vs code')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <path d="M16.5 3.5 20 5.2v13.6l-3.5 1.7-8.8-8.5 8.8-8.5Z" fill="#007acc" />
+        <path d="m4 8.5 3.7 3.5L4 15.5l1.8 1.5L10.5 12 5.8 7 4 8.5Z" fill="#38bdf8" />
+      </svg>
+    );
+  }
+
+  if (key.includes('flutter') || key.includes('dart')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <path d="M13.5 3 5 11.5l2.6 2.6L18.7 3h-5.2ZM13.5 12.2 8.8 16.9l4.7 4.1h5.2l-4.5-4.3 4.5-4.5h-5.2Z" fill="#38bdf8" />
+      </svg>
+    );
+  }
+
+  if (key.includes('php') || key.includes('laravel')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <path d="m5 6 5-2 5 2v6l-5 2-5-2V6Zm10 6 4-1.5v5L14 18l-4-1.8" stroke="#f43f5e" strokeWidth="1.7" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
+  if (key.includes('bootstrap')) {
+    return (
+      <svg viewBox="0 0 24 24" className={className}>
+        <rect x="2.5" y="3" width="19" height="18" rx="4" fill="#7c3aed" />
+        <text x="12" y="15.5" textAnchor="middle" fontSize="11" fontWeight="700" fill="#ffffff" fontFamily="sans-serif">
+          B
+        </text>
+      </svg>
+    );
+  }
+
+  if (key.includes('stripe')) {
+    return (
+      <svg viewBox="0 0 24 24" className={className}>
+        <rect x="2.5" y="3" width="19" height="18" rx="4" fill="#635bff" />
+        <path d="M14.8 9.2c-1.1-.5-2.6-.7-3.8-.3-1.4.4-2 1.2-2 2.2 0 2.6 4.4 1.9 4.4 3.4 0 .6-.6.9-1.5.9-1.1 0-2.3-.4-3-.9v1.8c.9.4 2 .7 3 .7 2.2 0 3.6-1 3.6-2.5 0-2.7-4.4-2-4.4-3.4 0-.5.5-.8 1.3-.8 1 0 1.9.3 2.4.6V9.2Z" fill="#ffffff" />
+      </svg>
+    );
+  }
+
+  if (key.includes('placeholder') || key.includes('verify')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className={className}>
+        <rect
+          x="3"
+          y="3"
+          width="18"
+          height="18"
+          rx="4"
+          stroke="#fbbf24"
+          strokeWidth="1.6"
+          strokeDasharray="3 2.5"
+        />
+        <path d="m9.5 14.5 5-5M13 8.5l2.5 2.5" stroke="#fbbf24" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
   if (key.includes('postgres')) {
     return (
       <svg viewBox="0 0 24 24" fill="none" className={className}>

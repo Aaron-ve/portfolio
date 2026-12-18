@@ -1,12 +1,15 @@
-import { ArrowUpRight, CheckCircle2, Layers } from 'lucide-react';
+import { ArrowUpRight, BadgeCheck, CheckCircle2, Layers, PencilLine } from 'lucide-react';
 import { useState } from 'react';
 import {
   ENGINEERING_PROJECTS,
   type DeckView,
   type EngineeringProject,
   type Locale,
+  type TechStackItem,
 } from '../data/starshipData';
+import { resolveProjectTechGroups, useProjectOverrides } from '../utils/stackOverrides';
 import { RevealOnScroll } from './RevealOnScroll';
+import { TechIcon } from './TechIcon';
 
 interface EngineeringDeckProps {
   locale: Locale;
@@ -14,7 +17,13 @@ interface EngineeringDeckProps {
   onOpenProjectDetail: (project: EngineeringProject) => void;
 }
 
-function ProjectThumbnail({ project }: { project: EngineeringProject }) {
+function ProjectThumbnail({
+  project,
+  isConfirmed,
+}: {
+  project: EngineeringProject;
+  isConfirmed: boolean;
+}) {
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
@@ -47,6 +56,59 @@ function ProjectThumbnail({ project }: { project: EngineeringProject }) {
         <span className="text-slate-500">/</span>
         <span>{project.platform.toUpperCase()}</span>
       </div>
+
+      <div
+        className={`pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[9px] font-semibold tracking-[0.14em] backdrop-blur-md ${
+          isConfirmed
+            ? 'border-emerald-400/40 bg-emerald-950/80 text-emerald-200'
+            : 'border-amber-400/40 bg-amber-950/80 text-amber-200'
+        }`}
+      >
+        {isConfirmed ? (
+          <BadgeCheck className="h-3 w-3 text-emerald-400" />
+        ) : (
+          <PencilLine className="h-3 w-3 text-amber-300" />
+        )}
+        <span>
+          {project.stackVerification === 'verified'
+            ? 'VERIFIED STACK'
+            : isConfirmed
+            ? 'CONFIRMED BY USER'
+            : 'EDITABLE STACK'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function TechMiniChip({
+  item,
+  locale,
+  index,
+  onSelect,
+}: {
+  item: TechStackItem;
+  locale: Locale;
+  index: number;
+  onSelect: (desc: string) => void;
+}) {
+  return (
+    <div
+      onMouseEnter={() => onSelect(`${item.name}: ${item.description[locale]}`)}
+      className={`tech-badge-card inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[10px] ${
+        item.confirmed
+          ? 'border-slate-700/80 bg-[#081226]/95 text-slate-200 hover:border-sky-400/60 hover:bg-sky-950/40'
+          : 'border-dashed border-amber-400/40 bg-amber-950/20 text-amber-200 hover:border-amber-300'
+      }`}
+      title={item.description[locale]}
+    >
+      <span
+        className="tech-logo-svg inline-flex h-4 w-4 shrink-0 items-center justify-center"
+        style={{ animationDelay: `${index * 180}ms` }}
+      >
+        <TechIcon id={item.id} className="h-4 w-4" />
+      </span>
+      <span className="truncate font-semibold">{item.name}</span>
     </div>
   );
 }
@@ -56,73 +118,161 @@ export function EngineeringDeck({
   onSelectDeck: _onSelectDeck,
   onOpenProjectDetail,
 }: EngineeringDeckProps) {
-  const renderCard = (project: EngineeringProject, index: number) => (
-    <RevealOnScroll key={project.id} delayMs={index * 100}>
-      <article className="group flex h-full flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#060d1c]/88 p-5 shadow-xl shadow-black/40 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-sky-400/50 hover:shadow-[0_18px_40px_-14px_rgba(56,189,248,0.22)]">
-        <div>
-          <button
-            type="button"
-            onClick={() => onOpenProjectDetail(project)}
-            className="block w-full touch-manipulation text-left focus:outline-none"
-            aria-label={`Inspect ${project.name}`}
-          >
-            <ProjectThumbnail project={project} />
-          </button>
+  const { overrides } = useProjectOverrides();
+  const [hoveredTip, setHoveredTip] = useState<Record<string, string>>({});
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-wider text-sky-400">
-            <span>{project.code}</span>
-            <span className="rounded border border-slate-800 bg-slate-900/85 px-2 py-0.5 text-slate-300">
-              {project.statusBadge}
-            </span>
-          </div>
+  const renderCard = (project: EngineeringProject, index: number) => {
+    const resolved = resolveProjectTechGroups(project, overrides[project.id]);
+    const languages = resolved.groups.languages;
+    const frameworksAndStack = [
+      ...resolved.groups.frontend,
+      ...resolved.groups.backend,
+      ...resolved.groups.database,
+      ...resolved.groups.integrations,
+    ];
+    const activeTip =
+      hoveredTip[project.id] ||
+      (project.stackVerification === 'verified'
+        ? project.verificationSource[locale]
+        : locale === 'en'
+        ? 'Hover a badge or open Case Study to confirm exact stack.'
+        : 'Survolez un badge ou ouvrez l’étude pour confirmer la stack.');
 
-          <h2 className="mt-2 font-editorial text-2xl font-semibold text-white sm:text-3xl">
-            {project.name}
-          </h2>
+    return (
+      <RevealOnScroll key={project.id} delayMs={index * 100}>
+        <article className="group flex h-full flex-col justify-between rounded-2xl border border-slate-800/90 bg-[#060d1c]/88 p-5 shadow-xl shadow-black/40 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-sky-400/50 hover:shadow-[0_18px_40px_-14px_rgba(56,189,248,0.22)]">
+          <div>
+            <button
+              type="button"
+              onClick={() => onOpenProjectDetail(project)}
+              className="block w-full touch-manipulation text-left focus:outline-none"
+              aria-label={`Inspect ${project.name}`}
+            >
+              <ProjectThumbnail project={project} isConfirmed={resolved.isConfirmed} />
+            </button>
 
-          <div className="mt-1 inline-flex items-center gap-1.5 font-mono text-[11px] text-sky-300/90">
-            <Layers className="h-3.5 w-3.5 text-sky-400" />
-            <span>{project.tagline[locale]}</span>
-          </div>
-
-          <p className="mt-3 text-sm leading-relaxed text-slate-300">
-            {project.description[locale]}
-          </p>
-
-          <ul className="mt-4 space-y-1.5 text-xs text-slate-400">
-            {project.highlights[locale].map((h) => (
-              <li key={h} className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                <span>{h}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
-          <div className="flex flex-wrap gap-1.5">
-            {project.stack.slice(0, 3).map((s) => (
-              <span
-                key={s}
-                className="rounded border border-slate-800 bg-slate-950 px-2 py-0.5 font-mono text-[10px] text-slate-300"
-              >
-                {s}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-wider text-sky-400">
+              <span>{project.category[locale].toUpperCase()}</span>
+              <span className="rounded border border-slate-800 bg-slate-900/85 px-2 py-0.5 text-slate-300">
+                {project.industry[locale]}
               </span>
-            ))}
+            </div>
+
+            <h2 className="mt-2 font-editorial text-2xl font-semibold text-white sm:text-3xl">
+              {project.name}
+            </h2>
+
+            <div className="mt-1 inline-flex items-center gap-1.5 font-mono text-[11px] text-sky-300/90">
+              <Layers className="h-3.5 w-3.5 text-sky-400" />
+              <span>{project.tagline[locale]}</span>
+            </div>
+
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              {project.overview[locale]}
+            </p>
+
+            {/* Key Capabilities */}
+            <ul className="mt-4 grid grid-cols-1 gap-1.5 text-xs text-slate-300 sm:grid-cols-2">
+              {project.highlights[locale].map((h) => (
+                <li key={h} className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  <span>{h}</span>
+                </li>
+              ))}
+            </ul>
+
+            {/* Dedicated Technology Stack Section on Every Card */}
+            <div className="mt-5 rounded-xl border border-sky-400/15 bg-[#040916]/90 p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-300">
+                  {locale === 'en' ? 'Technology Stack' : 'Stack Technique'}
+                </span>
+                {!resolved.isConfirmed && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenProjectDetail(project)}
+                    className="font-mono text-[10px] text-amber-300 underline-offset-2 hover:underline"
+                  >
+                    {locale === 'en' ? 'Edit / Verify Stack' : 'Vérifier Stack'}
+                  </button>
+                )}
+              </div>
+
+              {/* Languages Row */}
+              <div className="mt-2.5">
+                <div className="mb-1.5 font-mono text-[9px] uppercase tracking-wider text-slate-400">
+                  {locale === 'en' ? 'Languages' : 'Langages'}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {languages.map((item, idx) => (
+                    <TechMiniChip
+                      key={item.id}
+                      item={item}
+                      locale={locale}
+                      index={idx}
+                      onSelect={(desc) =>
+                        setHoveredTip((prev) => ({ ...prev, [project.id]: desc }))
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Frameworks, Backend & Databases Row */}
+              <div className="mt-3">
+                <div className="mb-1.5 font-mono text-[9px] uppercase tracking-wider text-slate-400">
+                  {locale === 'en'
+                    ? 'Frameworks, Backend & Data'
+                    : 'Frameworks, Backend & Données'}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {frameworksAndStack.slice(0, 6).map((item, idx) => (
+                    <TechMiniChip
+                      key={`${item.id}-${idx}`}
+                      item={item}
+                      locale={locale}
+                      index={idx + languages.length}
+                      onSelect={(desc) =>
+                        setHoveredTip((prev) => ({ ...prev, [project.id]: desc }))
+                      }
+                    />
+                  ))}
+                  {frameworksAndStack.length > 6 && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenProjectDetail(project)}
+                      className="rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1.5 font-mono text-[10px] text-sky-300 hover:border-sky-400/50"
+                    >
+                      +{frameworksAndStack.length - 6} more
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <p className="mt-2.5 min-h-[28px] border-t border-slate-800/80 pt-2 font-mono text-[10px] leading-snug text-slate-400">
+                {activeTip}
+              </p>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onOpenProjectDetail(project)}
-            className="inline-flex min-h-[36px] shrink-0 touch-manipulation items-center gap-1 rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 font-mono text-[11px] font-semibold text-sky-200 transition hover:bg-sky-400 hover:text-slate-950"
-          >
-            <span>{locale === 'en' ? 'INSPECT' : 'VOIR'}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </article>
-    </RevealOnScroll>
-  );
+          <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
+            <span className="font-mono text-[10px] text-slate-400">
+              {project.code}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => onOpenProjectDetail(project)}
+              className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center gap-1.5 rounded-lg border border-sky-400/35 bg-sky-400/12 px-3.5 py-1.5 font-mono text-[11px] font-semibold text-sky-200 transition hover:bg-sky-400 hover:text-slate-950"
+            >
+              <span>{locale === 'en' ? 'CASE STUDY & STACK' : 'ÉTUDE & STACK'}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </article>
+      </RevealOnScroll>
+    );
+  };
 
   return (
     <div className="blueprint-grid relative min-h-screen pt-24 pb-24 lg:pt-20">
@@ -144,7 +294,7 @@ export function EngineeringDeck({
         </div>
 
         <section className="mt-10 sm:mt-12" aria-label="Featured Digital Products">
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 lg:grid-cols-2">
             {ENGINEERING_PROJECTS.map((p, idx) => renderCard(p, idx))}
           </div>
         </section>

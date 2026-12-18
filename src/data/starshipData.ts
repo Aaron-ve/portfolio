@@ -10,21 +10,48 @@ export interface ShipNode {
   subtitle: Record<Locale, string>;
 }
 
+export type TechCategoryKey =
+  | 'languages'
+  | 'frontend'
+  | 'backend'
+  | 'database'
+  | 'integrations'
+  | 'tools';
+
+export interface TechStackItem {
+  id: string;
+  name: string;
+  description: Record<Locale, string>;
+  confirmed: boolean;
+}
+
 export interface EngineeringProject {
   id: string;
   order: string;
   code: string;
   name: string;
   tagline: Record<Locale, string>;
+  category: Record<Locale, string>;
+  industry: Record<Locale, string>;
   section: 'mine' | 'client';
   platform: string;
   statusBadge: string;
   accent: 'emerald' | 'amber' | 'sky';
   imageUrl: string;
+  stackVerification: 'verified' | 'editable-placeholder';
+  verificationSource: Record<Locale, string>;
+  overview: Record<Locale, string>;
+  objectives: Record<Locale, string[]>;
+  problem: Record<Locale, string>;
+  solution: Record<Locale, string>;
   description: Record<Locale, string>;
   actionType: 'drag' | 'shuttlebay';
   highlights: Record<Locale, string[]>;
+  techGroups: Record<TechCategoryKey, TechStackItem[]>;
+  candidateOptions?: Record<TechCategoryKey, TechStackItem[]>;
   stack: string[];
+  liveDemoUrl?: string;
+  githubUrl?: string;
 }
 
 export interface CareerEntry {
@@ -107,6 +134,27 @@ export const SHIP_NODES: ShipNode[] = [
   },
 ];
 
+export const TECH_GROUP_LABELS: Record<TechCategoryKey, Record<Locale, string>> = {
+  languages: { en: 'Programming Languages', fr: 'Langages de Programmation' },
+  frontend: { en: 'Frontend & Mobile', fr: 'Frontend & Mobile' },
+  backend: { en: 'Backend Technologies', fr: 'Technologies Backend' },
+  database: { en: 'Database Technologies', fr: 'Bases de Données' },
+  integrations: { en: 'AI & Integrations', fr: 'IA & Intégrations' },
+  tools: { en: 'Development Tools', fr: 'Outils de Développement' },
+};
+
+const placeholderItem = (
+  id: string,
+  name: string,
+  enDesc: string,
+  frDesc: string
+): TechStackItem => ({
+  id,
+  name,
+  description: { en: enDesc, fr: frDesc },
+  confirmed: false,
+});
+
 export const ENGINEERING_PROJECTS: EngineeringProject[] = [
   {
     id: 'wollega-internship',
@@ -117,12 +165,43 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       en: 'Internship Management System',
       fr: 'Système de Gestion des Stages',
     },
+    category: { en: 'Full-Stack Web Application', fr: 'Application Web Full-Stack' },
+    industry: { en: 'Education Technology', fr: 'EdTech / Enseignement Supérieur' },
     section: 'mine',
     platform: 'Web Application',
-    statusBadge: '2026 · LIVE SYSTEM',
+    statusBadge: 'PLACEHOLDER · VERIFY REPO',
     accent: 'sky',
     imageUrl:
       'https://images.openai.com/static-rsc-4/fJ6cdquRZYp1jq4EUWfWBl-mcCZAf3JHG99SKmY7mT1Oy4VmqqLKplfSPjY903wbwQqGN1ByZr6XWtA8C-wq3LbxIy-YEB5D1GH_Z3NrXdg0FlhNIE-7jDu59EsMBq2cWNOMQUPVDZmIw_Ds0fd1xpTUKtkezqee6noHyxgchYQ?purpose=inline',
+    stackVerification: 'editable-placeholder',
+    verificationSource: {
+      en: 'Source repo not found locally — displaying editable stack placeholders until package files are connected.',
+      fr: 'Dépôt source absent localement — emplacements modifiables affichés en attendant la vérification.',
+    },
+    overview: {
+      en: 'Centralized academic internship management portal built for Wollega University to coordinate student applications, supervisor assignments, placement approvals, and final evaluations.',
+      fr: 'Portail centralisé de gestion des stages conçu pour Wollega University afin de coordonner candidatures, encadrement, affectations et évaluations.',
+    },
+    objectives: {
+      en: [
+        'Digitize student internship applications and advisor approval workflows',
+        'Eliminate manual paper logbooks with structured weekly progress tracking',
+        'Unify university coordinators, industry supervisors, and administrators in one portal',
+      ],
+      fr: [
+        'Numériser les candidatures et circuits de validation académique',
+        'Remplacer les carnets papier par un suivi hebdomadaire structuré',
+        'Réunir coordinateurs, maîtres de stage et administration sur un portail unique',
+      ],
+    },
+    problem: {
+      en: 'University internship placement relied on fragmented spreadsheets and paper forms, causing delayed advisor sign-offs and inconsistent student tracking.',
+      fr: 'Le placement en stage reposait sur des tableurs dispersés et fiches papier, entraînant des retards de validation.',
+    },
+    solution: {
+      en: 'Designed a structured role-based web portal automating applications, company placement matching, progress logs, and final grading sheets.',
+      fr: 'Conception d’un portail web par rôles automatisant candidatures, affectations, suivis et grilles d’évaluation.',
+    },
     description: {
       en: 'End-to-end university internship placement, supervisor tracking, attendance logs, and evaluation workflow for Wollega University.',
       fr: 'Plateforme complète de placement en stage universitaire, suivi des encadrants et évaluations pour Wollega University.',
@@ -130,17 +209,91 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     actionType: 'drag',
     highlights: {
       en: [
-        'Student placement matching across host organizations',
-        'Real-time advisor & company supervisor evaluations',
-        'Automated digital logbooks & completion reports',
+        'Student management & internship application portal',
+        'Supervisor assignment & placement matching',
+        'Progress tracking, reports & final evaluations',
+        'Administrative oversight dashboard',
       ],
       fr: [
-        'Mise en relation des étudiants et entreprises d’accueil',
-        'Évaluations en temps réel des tuteurs et encadrants',
-        'Carnets de suivi numériques et rapports automatisés',
+        'Gestion des étudiants et candidatures aux stages',
+        'Affectation des tuteurs et placement en entreprise',
+        'Suivi de progression, rapports et évaluations finales',
+        'Tableau de bord administratif',
       ],
     },
-    stack: ['React', 'TypeScript', 'Node.js', 'Tailwind CSS', 'PostgreSQL'],
+    techGroups: {
+      languages: [
+        placeholderItem(
+          'placeholder-lang',
+          'Languages (Editable Placeholder)',
+          'Verify used languages in repo: JavaScript, TypeScript, HTML5, CSS3, SQL.',
+          'À confirmer dans le dépôt : JavaScript, TypeScript, HTML5, CSS3, SQL.'
+        ),
+      ],
+      frontend: [
+        placeholderItem(
+          'placeholder-fe',
+          'Frontend Stack (Editable)',
+          'Confirm React.js, Tailwind CSS, or Bootstrap in client package.json.',
+          'Confirmer React.js, Tailwind CSS ou Bootstrap dans client/package.json.'
+        ),
+      ],
+      backend: [
+        placeholderItem(
+          'placeholder-be',
+          'Backend API (Editable)',
+          'Confirm Node.js / Express.js / REST API service in server package.json.',
+          'Confirmer Node.js / Express.js / REST API dans server/package.json.'
+        ),
+      ],
+      database: [
+        placeholderItem(
+          'placeholder-db',
+          'Database (Editable — MySQL / MongoDB)',
+          'Verify actual database driver in dependencies before locking badge.',
+          'Vérifier le pilote de base de données réel dans package.json.'
+        ),
+      ],
+      integrations: [],
+      tools: [
+        placeholderItem(
+          'placeholder-tools',
+          'Dev Tools (Editable)',
+          'Confirm Git, GitHub, VS Code, Postman workspace tooling.',
+          'Confirmer Git, GitHub, VS Code et Postman.'
+        ),
+      ],
+    },
+    candidateOptions: {
+      languages: [
+        placeholderItem('javascript', 'JavaScript', 'Client & server application scripting.', 'Langage applicatif client et serveur.'),
+        placeholderItem('typescript', 'TypeScript', 'Typed interfaces for academic & placement models.', 'Typage statique des modèles académiques.'),
+        placeholderItem('html', 'HTML5', 'Semantic web document structure.', 'Structure sémantique HTML5.'),
+        placeholderItem('css', 'CSS3', 'Responsive dashboard styling & layout.', 'Mise en page CSS3 responsive.'),
+        placeholderItem('sql', 'SQL', 'Relational queries for student & placement tables.', 'Requêtes SQL relationnelles.'),
+      ],
+      frontend: [
+        placeholderItem('react', 'React.js', 'Component-based university portal UI.', 'Interface modulaire en React.js.'),
+        placeholderItem('tailwind', 'Tailwind CSS', 'Utility-first responsive UI components.', 'Styles utilitaires responsives Tailwind.'),
+        placeholderItem('bootstrap', 'Bootstrap', 'Grid system and prebuilt admin UI widgets.', 'Grille et composants UI Bootstrap.'),
+      ],
+      backend: [
+        placeholderItem('node', 'Node.js', 'Asynchronous server runtime environment.', 'Environnement d’exécution serveur Node.js.'),
+        placeholderItem('express', 'Express.js', 'Structured REST API router & middleware.', 'Routeur et middlewares Express.js.'),
+        placeholderItem('rest', 'REST API', 'JSON endpoints for applications & evaluations.', 'Points d’accès REST JSON.'),
+      ],
+      database: [
+        placeholderItem('mysql', 'MySQL', 'Relational database for student & grade records.', 'Base relationnelle MySQL.'),
+        placeholderItem('mongo', 'MongoDB', 'NoSQL document storage for internship logs.', 'Base documentaire MongoDB.'),
+      ],
+      integrations: [],
+      tools: [
+        placeholderItem('git', 'Git / GitHub', 'Version control and collaborative repository hosting.', 'Gestion de versions Git & GitHub.'),
+        placeholderItem('vscode', 'VS Code', 'Primary full-stack code editor.', 'Éditeur principal VS Code.'),
+        placeholderItem('postman', 'Postman', 'REST API endpoint testing & collections.', 'Tests et collections d’API Postman.'),
+      ],
+    },
+    stack: ['Placeholder: Customize Real Stack'],
   },
   {
     id: 'buna-dating',
@@ -151,30 +304,249 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       en: 'AI-Powered Social Dating',
       fr: 'Rencontres Sociales Propulsées par l’IA',
     },
+    category: { en: 'AI-Powered Dating & Social Discovery', fr: 'Rencontres IA & Découverte Sociale' },
+    industry: { en: 'Social Technology', fr: 'Technologie Sociale' },
     section: 'mine',
-    platform: 'Mobile-First Platform',
-    statusBadge: '2026 · AI MATCHING',
+    platform: 'React PWA + Android (Capacitor) + Node.js API',
+    statusBadge: 'VERIFIED FROM REPO · 2026',
     accent: 'amber',
     imageUrl:
       'https://images.openai.com/static-rsc-4/4Lc3ROpOXCvvoxviP2WNYT0pPlSoZFYLJUfixB_0MPUArEqddptVRKf37uB02831QBAq52F9WA9PxN8uBk4ySHO2B58fi_6p5Fsk0tcy98pb30BDKPjRefuBhBEi-C2533S-uRYG_0faIshMTOqc_ft_i9ZCnVq-sWYfo82DbGo?purpose=inline',
+    stackVerification: 'verified',
+    verificationSource: {
+      en: 'Confirmed via Buna_dating_github/backend/package.json, mobile/package.json & source routes.',
+      fr: 'Confirmé via Buna_dating_github/backend/package.json, mobile/package.json et routes sources.',
+    },
+    overview: {
+      en: 'Culturally grounded AI dating and social discovery platform built for the Ethiopian & Habesha diaspora community—combining compatibility matching, biometric selfie verification, short-form reels, social feeds, stories, real-time WebSocket chat, and calling.',
+      fr: 'Plateforme sociale de rencontres ancrée dans la culture éthiopienne et la diaspora — combinant matching IA, vérification faciale biométrique, reels, stories, messagerie WebSocket et appels.',
+    },
+    objectives: {
+      en: [
+        'Deliver mobile-first swipe discovery with cultural heritage & compatibility scoring',
+        'Prevent fake or duplicate accounts using automated TensorFlow.js & Face-API biometric verification',
+        'Foster authentic conversations via WebSocket chat, icebreakers, Reels, Stories, and voice/video calls',
+      ],
+      fr: [
+        'Offrir une découverte mobile-first avec compatibilité culturelle',
+        'Bloquer les faux profils via vérification biométrique TensorFlow.js & Face-API',
+        'Fluidifier les échanges avec WebSockets, amorces IA, Reels, Stories et appels audio/vidéo',
+      ],
+    },
+    problem: {
+      en: 'Mainstream dating apps lack cultural alignment filters, verified identity safety, and organic community formats for Ethiopian singles worldwide.',
+      fr: 'Les applications classiques manquent de filtres culturels, de vérification d’identité fiable et de formats communautaires adaptés.',
+    },
+    solution: {
+      en: 'Engineered a dual React + Capacitor mobile app backed by a Node.js 22 / Express 5 REST + WebSocket API, MySQL relational & encrypted biometric databases, Firebase services, and on-server Face-API/TensorFlow verification.',
+      fr: 'Architecture React + Capacitor appuyée par une API Node.js 22 / Express 5 + WebSockets, MySQL avec coffre biométrique chiffré, Firebase et vérification faciale TensorFlow.js.',
+    },
     description: {
-      en: 'AI-powered social dating platform crafted mobile-first with cultural compatibility matching, live chat, and verified profiles.',
-      fr: 'Plateforme sociale de rencontre mobile-first avec matching IA culturel, messagerie temps réel et profils vérifiés.',
+      en: 'Verified production stack: Node.js + Express 5 + MySQL + Firebase + WebSockets + React 19 + TypeScript + Capacitor Android + TensorFlow.js Face Verification.',
+      fr: 'Stack vérifiée : Node.js + Express 5 + MySQL + Firebase + WebSockets + React 19 + TypeScript + Capacitor Android + Vérification faciale TensorFlow.js.',
     },
     actionType: 'drag',
     highlights: {
       en: [
-        'AI compatibility scoring & smart icebreaker prompts',
-        'Touch-first swipe cards & real-time WebSocket messaging',
-        'Privacy controls & multi-step profile verification',
+        'AI compatibility scoring, Top Picks & smart conversation starters',
+        'Biometric face liveness verification (@vladmandic/human & TFJS)',
+        'Stories, Social Feed & short-form Reels creator flow',
+        'Real-time WebSocket chat & audio/video call signaling',
       ],
       fr: [
-        'Score de compatibilité IA et amorces de conversation',
-        'Cartes tactiles fluides et messagerie WebSocket temps réel',
-        'Contrôles de confidentialité et vérification des profils',
+        'Score de compatibilité IA, Top Picks et amorces de discussion',
+        'Vérification biométrique faciale (@vladmandic/human & TFJS)',
+        'Stories, Fil social et Reels vidéo courts',
+        'Chat WebSocket temps réel et appels audio/vidéo',
       ],
     },
-    stack: ['React Native', 'TypeScript', 'AI Matching', 'Node.js', 'WebSockets'],
+    techGroups: {
+      languages: [
+        {
+          id: 'javascript',
+          name: 'JavaScript',
+          description: {
+            en: 'Node.js 22 ESM backend server, routes, AI libs & integration test suite.',
+            fr: 'Serveur backend Node.js 22, routes API, modules IA et tests.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'typescript',
+          name: 'TypeScript',
+          description: {
+            en: 'Strictly typed React mobile/PWA UI, auth contexts & API client.',
+            fr: 'Typage strict du client mobile React, contextes et appels API.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'html',
+          name: 'HTML5',
+          description: {
+            en: 'Mobile PWA & Admin web entry shell documents.',
+            fr: 'Structure HTML5 PWA mobile et console d’administration.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'css',
+          name: 'CSS3',
+          description: {
+            en: 'Custom Buna Heritage Editorial design tokens and animations.',
+            fr: 'Design system éditorial Buna Heritage et animations CSS3.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'sql',
+          name: 'SQL',
+          description: {
+            en: 'Relational migrations, parameterized queries & encrypted biometric schema.',
+            fr: 'Migrations SQL, requêtes paramétrées et schéma biométrique chiffré.',
+          },
+          confirmed: true,
+        },
+      ],
+      frontend: [
+        {
+          id: 'react',
+          name: 'React 19',
+          description: {
+            en: 'Mobile-first UI, feed, explore, reels, chat & video call pages.',
+            fr: 'Interface mobile-first (feed, reels, chat et appels vidéo).',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'tailwind',
+          name: 'Tailwind CSS',
+          description: {
+            en: 'Responsive design system utilities & editorial dark/warm surfaces.',
+            fr: 'Système utilitaire responsive Tailwind CSS.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'capacitor',
+          name: 'Capacitor Android',
+          description: {
+            en: 'Native Android APK packaging with status bar & splash plugins.',
+            fr: 'Empaquetage APK Android natif via Capacitor 6.',
+          },
+          confirmed: true,
+        },
+      ],
+      backend: [
+        {
+          id: 'node',
+          name: 'Node.js 22',
+          description: {
+            en: 'Backend API runtime with native test runner & sharp media processing.',
+            fr: 'Runtime backend Node.js 22 avec traitement d’images Sharp.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'express',
+          name: 'Express 5',
+          description: {
+            en: 'REST API with Zod validation, JWT auth, Helmet & rate limiting.',
+            fr: 'API REST Express 5 avec validation Zod, JWT, Helmet et rate-limit.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'websocket',
+          name: 'WebSockets (ws)',
+          description: {
+            en: 'Low-latency real-time messaging, online presence & call signaling.',
+            fr: 'Messagerie temps réel, présence et signalisation WebSocket.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'rest',
+          name: 'REST APIs',
+          description: {
+            en: '20+ authenticated endpoints for discovery, swipes, matches, reels & dates.',
+            fr: 'Plus de 20 endpoints sécurisés (découverte, swipes, matchs, reels).',
+          },
+          confirmed: true,
+        },
+      ],
+      database: [
+        {
+          id: 'mysql',
+          name: 'MySQL 8 (mysql2)',
+          description: {
+            en: 'Primary relational database + isolated encrypted biometric DB.',
+            fr: 'Base relationnelle MySQL 8 + base biométrique isolée chiffrée.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'firebase',
+          name: 'Firebase',
+          description: {
+            en: 'Phone/Email/OAuth Auth, Cloud Storage media & FCM push notifications.',
+            fr: 'Authentification Firebase, Storage média et notifications FCM.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'sql',
+          name: 'sql.js',
+          description: {
+            en: 'Lightweight local SQL engine for isolated development testing.',
+            fr: 'Moteur SQL léger pour tests et développement local.',
+          },
+          confirmed: true,
+        },
+      ],
+      integrations: [
+        {
+          id: 'tensorflow',
+          name: 'TensorFlow.js + Face-API',
+          description: {
+            en: 'Automated selfie liveness, photo-match & duplicate detection on server.',
+            fr: 'Vérification biométrique faciale et détection anti-doublons TensorFlow.js.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'ai',
+          name: 'Compatibility & AI Chat',
+          description: {
+            en: 'Cultural compatibility weighting, conversation starters & timing AI.',
+            fr: 'Score de compatibilité culturelle, amorces et assistant de chat IA.',
+          },
+          confirmed: true,
+        },
+      ],
+      tools: [
+        {
+          id: 'git',
+          name: 'Git & GitHub Actions',
+          description: {
+            en: 'CI pipelines for MySQL integration tests & Android APK builds.',
+            fr: 'CI GitHub Actions (tests MySQL et builds Android APK).',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'docker',
+          name: 'Docker Compose',
+          description: {
+            en: 'Containerized local API + MySQL orchestration & production Dockerfile.',
+            fr: 'Conteneurisation API + MySQL via Docker Compose.',
+          },
+          confirmed: true,
+        },
+      ],
+    },
+    stack: ['TypeScript', 'React', 'Node.js', 'Express.js', 'MySQL', 'Firebase', 'WebSockets'],
+    githubUrl: 'https://github.com/Aaron-ve/dating',
   },
   {
     id: 'school-management',
@@ -185,12 +557,43 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       en: 'Academic Management Portal',
       fr: 'Portail de Gestion Académique',
     },
+    category: { en: 'Full-Stack Web Application', fr: 'Application Web Full-Stack' },
+    industry: { en: 'Education Technology', fr: 'EdTech / Gestion Scolaire' },
     section: 'mine',
     platform: 'Web Application',
-    statusBadge: '2026 · ADMIN SUITE',
+    statusBadge: 'PLACEHOLDER · VERIFY REPO',
     accent: 'emerald',
     imageUrl:
       'https://images.openai.com/static-rsc-4/QKCfIH8qCA0fELHwqzRlZIhW_Xlr6neLWm_dd63YofxQ6m0o8FAQBGkYyQ3ubsRItuZoC2GCyCdm_yADbr3uVQKLlhGKuXqTCkXb9SOb5O0XsfVVzwaDYDjKFou2-0DUCq7WwZPIHW7cUegDrEj7BG2Osa0pS6gF6hUJevvKwDc?purpose=inline',
+    stackVerification: 'editable-placeholder',
+    verificationSource: {
+      en: 'Source repo not found locally — displaying editable stack placeholders until verified.',
+      fr: 'Dépôt source absent localement — emplacements modifiables affichés avant confirmation.',
+    },
+    overview: {
+      en: 'Comprehensive academic management portal uniting school administrators, teachers, students, and parents with live attendance, exams & grading, class timetables, and institutional notifications.',
+      fr: 'Portail académique complet réunissant direction, enseignants, élèves et parents pour la gestion des présences, examens, emplois du temps et notifications.',
+    },
+    objectives: {
+      en: [
+        'Centralize student records, faculty assignments, and parent access under role-based controls',
+        'Automate attendance roll-calls, exam grading calculations, and term transcripts',
+        'Keep schedules, announcements, and academic reporting transparent in real time',
+      ],
+      fr: [
+        'Centraliser dossiers scolaires, enseignants et portail parents par rôles',
+        'Automatiser les appels, calculs de notes et bulletins trimestriels',
+        'Assurer la transparence temps réel des emplois du temps et alertes',
+      ],
+    },
+    problem: {
+      en: 'Administrators and teachers struggled with disconnected attendance sheets, manual grade compilation, and slow parent communication.',
+      fr: 'L’administration et les enseignants jonglaient avec des feuilles de présence isolées et une saisie manuelle des notes.',
+    },
+    solution: {
+      en: 'Unified school operations into a single responsive web dashboard with dedicated Admin, Teacher, Student, and Parent workflows.',
+      fr: 'Centralisation de la vie scolaire dans un tableau de bord responsive avec espaces Direction, Enseignants, Élèves et Parents.',
+    },
     description: {
       en: 'Unified academic management portal uniting student enrollment, gradebooks, attendance analytics, timetables, and parent communications.',
       fr: 'Portail académique unifié centralisant inscriptions, bulletins, assiduité, emplois du temps et suivi parental.',
@@ -198,17 +601,94 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     actionType: 'drag',
     highlights: {
       en: [
-        'Role-based dashboards for admins, teachers, and students',
-        'Automated GPA calculation, transcripts & attendance metrics',
-        'Fee billing schedules & instant class timetable updates',
+        'Admin dashboard, teacher & student management',
+        'Parent portal & real-time notifications',
+        'Attendance tracking, examination & grading engine',
+        'Class timetables & automated academic reports',
       ],
       fr: [
-        'Tableaux de bord dédiés direction, enseignants et élèves',
-        'Calcul automatique des moyennes, bulletins et absences',
-        'Suivi des frais scolaires et emplois du temps dynamiques',
+        'Tableau de bord admin, gestion professeurs et élèves',
+        'Portail parents et notifications en temps réel',
+        'Gestion des absences, examens et relevés de notes',
+        'Emplois du temps et rapports académiques',
       ],
     },
-    stack: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'REST API'],
+    techGroups: {
+      languages: [
+        placeholderItem(
+          'placeholder-lang',
+          'Languages (Editable Placeholder)',
+          'Verify used languages in repo: JavaScript, TypeScript, Python, SQL, HTML5, CSS3.',
+          'À confirmer : JavaScript, TypeScript, Python, SQL, HTML5, CSS3.'
+        ),
+      ],
+      frontend: [
+        placeholderItem(
+          'placeholder-fe',
+          'Frontend Stack (Editable)',
+          'Confirm React.js, Tailwind CSS, or Bootstrap in client dependencies.',
+          'Confirmer React.js, Tailwind CSS ou Bootstrap dans le dépôt.'
+        ),
+      ],
+      backend: [
+        placeholderItem(
+          'placeholder-be',
+          'Backend Runtime (Editable)',
+          'Confirm Node.js / Express.js or Python / Django REST API.',
+          'Confirmer Node.js / Express.js ou Python / Django REST API.'
+        ),
+      ],
+      database: [
+        placeholderItem(
+          'placeholder-db',
+          'Database (Editable — MySQL / PG / Mongo)',
+          'Verify actual database configured in environment or ORM schema.',
+          'Vérifier la base configurée (MySQL, PostgreSQL ou MongoDB).'
+        ),
+      ],
+      integrations: [],
+      tools: [
+        placeholderItem(
+          'placeholder-tools',
+          'Dev Tools (Editable)',
+          'Confirm Git, GitHub, VS Code, Postman tooling.',
+          'Confirmer Git, GitHub, VS Code et Postman.'
+        ),
+      ],
+    },
+    candidateOptions: {
+      languages: [
+        placeholderItem('javascript', 'JavaScript', 'Dynamic browser & dashboard interactivity.', 'Interactivité web JavaScript.'),
+        placeholderItem('typescript', 'TypeScript', 'Type-safe academic entities & API responses.', 'Modèles typés TypeScript.'),
+        placeholderItem('python', 'Python', 'Optional Django backend & report scripting.', 'Backend Python / génération de rapports.'),
+        placeholderItem('html', 'HTML5', 'Accessible semantic portal markup.', 'Structure HTML5 accessible.'),
+        placeholderItem('css', 'CSS3', 'Print-ready transcripts & responsive grid CSS3.', 'Mise en page CSS3 et impressions bulletins.'),
+        placeholderItem('sql', 'SQL', 'Normalized tables for courses, grades & attendance.', 'Requêtes SQL normalisées.'),
+      ],
+      frontend: [
+        placeholderItem('react', 'React.js', 'Modular portal views for roles & gradebooks.', 'Composants React.js par rôle.'),
+        placeholderItem('tailwind', 'Tailwind CSS', 'Utility styling for compact tables & analytics.', 'Styles utilitaires Tailwind CSS.'),
+        placeholderItem('bootstrap', 'Bootstrap', 'Structured form layouts & admin modals.', 'Composants d’administration Bootstrap.'),
+      ],
+      backend: [
+        placeholderItem('node', 'Node.js', 'Event-driven backend API server.', 'Serveur API Node.js.'),
+        placeholderItem('express', 'Express.js', 'Role-guarded REST controllers.', 'Contrôleurs REST Express.js.'),
+        placeholderItem('django', 'Django', 'Python web framework with ORM & admin.', 'Framework Python Django avec ORM.'),
+        placeholderItem('rest', 'REST API', 'Unified endpoints for attendance & grades.', 'Endpoints REST pour notes et absences.'),
+      ],
+      database: [
+        placeholderItem('mysql', 'MySQL', 'Relational academic schema.', 'Base relationnelle MySQL.'),
+        placeholderItem('postgres', 'PostgreSQL', 'ACID-compliant school records & reporting.', 'PostgreSQL pour dossiers académiques.'),
+        placeholderItem('mongo', 'MongoDB', 'Flexible document store for logs & alerts.', 'MongoDB pour journaux et alertes.'),
+      ],
+      integrations: [],
+      tools: [
+        placeholderItem('git', 'Git / GitHub', 'Source versioning and release tracking.', 'Versioning Git & GitHub.'),
+        placeholderItem('vscode', 'VS Code', 'Primary full-stack IDE.', 'Environnement de développement VS Code.'),
+        placeholderItem('postman', 'Postman', 'API contract verification.', 'Vérification des endpoints Postman.'),
+      ],
+    },
+    stack: ['Placeholder: Customize Real Stack'],
   },
   {
     id: 'ecommerce-platform',
@@ -219,12 +699,43 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       en: 'Online Shopping Platform',
       fr: 'Plateforme E-Commerce Moderne',
     },
+    category: { en: 'Full-Stack E-Commerce Platform', fr: 'Plateforme E-Commerce Full-Stack' },
+    industry: { en: 'Digital Commerce', fr: 'Commerce Numérique' },
     section: 'mine',
     platform: 'Digital Commerce',
-    statusBadge: '2026 · COMMERCE',
+    statusBadge: 'PLACEHOLDER · VERIFY REPO',
     accent: 'sky',
     imageUrl:
       'https://images.openai.com/static-rsc-4/bloez6Qdt2kx3w_ZnpTH9ToOSJSLMPXVZUTglJ2zbEcR-N7RWfNNou8Y8_3zcI7_bNzz2UH_o3cIQgLoQkBPaMdQSp0kob9RLGGZFTVIJfStWOPfGgRbamJb9WQ_vFu5VrkPZkj_wYEQfpn4vQzkUKhjpeDRdocbwWCtouQYDwg?purpose=inline',
+    stackVerification: 'editable-placeholder',
+    verificationSource: {
+      en: 'Source repo not found locally — displaying editable stack placeholders until verified.',
+      fr: 'Dépôt source absent localement — emplacements modifiables affichés avant confirmation.',
+    },
+    overview: {
+      en: 'Full-stack digital commerce platform engineered for fast product discovery, persistent carts & wishlists, customer accounts, streamlined checkout, payment gateway integration, and merchant inventory operations.',
+      fr: 'Plateforme e-commerce conçue pour une recherche produit rapide, panier et liste d’envies persistants, tunnel de paiement et gestion complète des stocks.',
+    },
+    objectives: {
+      en: [
+        'Deliver sub-second catalog browsing, attribute filtering, and mobile checkout conversion',
+        'Synchronize customer orders, payment webhooks, and real-time inventory stock counts',
+        'Provide an administrative merchant dashboard for catalog, pricing, and delivery tracking',
+      ],
+      fr: [
+        'Offrir une navigation catalogue instantanée et un tunnel de commande fluide sur mobile',
+        'Synchroniser commandes, paiements et état des stocks en temps réel',
+        'Outiller le marchand pour la gestion catalogue, promotions et expéditions',
+      ],
+    },
+    problem: {
+      en: 'Online retailers often lose mobile conversions due to slow catalog filters, disconnected stock counts, and multi-page checkout friction.',
+      fr: 'Les boutiques en ligne perdent des conversions mobiles face aux filtres lents et aux ruptures de stock non synchronisées.',
+    },
+    solution: {
+      en: 'Architected a streamlined catalog, stateful cart/wishlist flow, secure customer auth, verified payment workflow, and merchant order fulfillment console.',
+      fr: 'Architecture fluide combinant catalogue filtré, panier/favoris réactifs, authentification sécurisée et console de suivi des livraisons.',
+    },
     description: {
       en: 'High-converting online shopping platform with curated storefronts, smart catalog filtering, instant cart checkout, and merchant analytics.',
       fr: 'Plateforme e-commerce haute conversion avec vitrines soignées, filtres intelligents, panier rapide et analytique marchand.',
@@ -232,17 +743,107 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     actionType: 'drag',
     highlights: {
       en: [
-        'Responsive storefront builder & multi-variant inventory UI',
-        'Fast slide-over cart, promo engine & order tracking',
-        'Merchant dashboard for revenue, stock & conversion funnels',
+        'Product catalog, smart search, filtering & wishlist',
+        'Shopping cart, customer accounts & payment checkout',
+        'Order processing, delivery tracking & fulfillment',
+        'Admin dashboard & real-time inventory control',
       ],
       fr: [
-        'Vitrine responsive et gestion multi-variantes des stocks',
-        'Panier instantané, promotions et suivi des commandes',
-        'Console marchand pour ventes, stocks et conversions',
+        'Catalogue produits, recherche filtrée et liste d’envies',
+        'Panier, comptes clients et paiement sécurisé',
+        'Traitement des commandes et suivi de livraison',
+        'Console administrateur et gestion des stocks',
       ],
     },
-    stack: ['React', 'TypeScript', 'Node.js', 'Stripe', 'Tailwind CSS'],
+    techGroups: {
+      languages: [
+        placeholderItem(
+          'placeholder-lang',
+          'Languages (Editable Placeholder)',
+          'Verify used languages: JavaScript, TypeScript, PHP, Dart, SQL, HTML5, CSS3.',
+          'À confirmer : JavaScript, TypeScript, PHP, Dart, SQL, HTML5, CSS3.'
+        ),
+      ],
+      frontend: [
+        placeholderItem(
+          'placeholder-fe',
+          'Frontend Stack (Editable)',
+          'Confirm React.js, Next.js, Flutter, or Tailwind CSS in repo.',
+          'Confirmer React.js, Next.js, Flutter ou Tailwind CSS dans le dépôt.'
+        ),
+      ],
+      backend: [
+        placeholderItem(
+          'placeholder-be',
+          'Backend API (Editable)',
+          'Confirm Node.js / Express.js, Laravel, or REST API services.',
+          'Confirmer Node.js / Express.js, Laravel ou API REST.'
+        ),
+      ],
+      database: [
+        placeholderItem(
+          'placeholder-db',
+          'Database (Editable — Mongo / MySQL / PG / FB)',
+          'Verify actual database engine connected in backend config.',
+          'Vérifier la base réelle (MongoDB, MySQL, PostgreSQL ou Firebase).'
+        ),
+      ],
+      integrations: [
+        placeholderItem(
+          'placeholder-pay',
+          'Commerce Integrations (Editable)',
+          'Confirm active payment gateway, auth & delivery tracking APIs.',
+          'Confirmer passerelle de paiement, auth et suivi livraison.'
+        ),
+      ],
+      tools: [
+        placeholderItem(
+          'placeholder-tools',
+          'Dev Tools (Editable)',
+          'Confirm Git, GitHub, VS Code, Postman workspace tooling.',
+          'Confirmer Git, GitHub, VS Code et Postman.'
+        ),
+      ],
+    },
+    candidateOptions: {
+      languages: [
+        placeholderItem('javascript', 'JavaScript', 'Dynamic storefront interactions & API logic.', 'Interactions boutique et logique API.'),
+        placeholderItem('typescript', 'TypeScript', 'Typed product, cart & checkout schemas.', 'Schémas typés produits, panier et commandes.'),
+        placeholderItem('php', 'PHP', 'Server-side commerce logic (if Laravel used).', 'Logique serveur PHP / Laravel.'),
+        placeholderItem('dart', 'Dart', 'Cross-platform mobile shopping app (if Flutter used).', 'Application mobile Dart / Flutter.'),
+        placeholderItem('html', 'HTML5', 'SEO-friendly semantic product markup.', 'Structure SEO HTML5.'),
+        placeholderItem('css', 'CSS3', 'Responsive storefront grid & animations.', 'Styles storefront responsives CSS3.'),
+        placeholderItem('sql', 'SQL', 'Transactional inventory & order tables.', 'Requêtes SQL transactionnelles.'),
+      ],
+      frontend: [
+        placeholderItem('react', 'React.js', 'Reactive catalog, cart & merchant UI.', 'Catalogue réactif et console marchand React.'),
+        placeholderItem('next', 'Next.js', 'SSR/ISR product pages for fast SEO loads.', 'Pages produits SSR Next.js rapides.'),
+        placeholderItem('flutter', 'Flutter', 'Optional cross-platform shopping app.', 'Application mobile Flutter.'),
+        placeholderItem('tailwind', 'Tailwind CSS', 'Clean utility-styled commerce cards.', 'Cartes produits Tailwind CSS.'),
+      ],
+      backend: [
+        placeholderItem('node', 'Node.js', 'Order & webhook API runtime.', 'Runtime backend Node.js.'),
+        placeholderItem('express', 'Express.js', 'REST API routing for cart & orders.', 'API REST panier et commandes Express.js.'),
+        placeholderItem('laravel', 'Laravel', 'PHP backend framework for commerce ops.', 'Backend PHP Laravel.'),
+        placeholderItem('rest', 'REST API', 'Product, inventory & fulfillment endpoints.', 'API REST catalogue et expéditions.'),
+      ],
+      database: [
+        placeholderItem('mongo', 'MongoDB', 'Flexible nested product attributes catalog.', 'Catalogue documentaire MongoDB.'),
+        placeholderItem('mysql', 'MySQL', 'ACID transactions for orders & invoices.', 'Transactions MySQL pour commandes.'),
+        placeholderItem('postgres', 'PostgreSQL', 'Relational catalog, stock & analytics DB.', 'Base relationnelle PostgreSQL.'),
+        placeholderItem('firebase', 'Firebase', 'Auth & real-time order status sync.', 'Auth et suivi temps réel Firebase.'),
+      ],
+      integrations: [
+        placeholderItem('stripe', 'Payment Gateway', 'Secure checkout session & webhook verification.', 'Passerelle de paiement et webhooks.'),
+        placeholderItem('rest-delivery', 'Delivery & Inventory API', 'Live stock deduction & shipment status.', 'API stocks et suivi de livraison.'),
+      ],
+      tools: [
+        placeholderItem('git', 'Git / GitHub', 'Version control & release workflow.', 'Contrôle de version Git & GitHub.'),
+        placeholderItem('vscode', 'VS Code', 'Primary commerce codebase editor.', 'Éditeur VS Code.'),
+        placeholderItem('postman', 'Postman', 'Checkout & payment webhook API testing.', 'Tests API et webhooks Postman.'),
+      ],
+    },
+    stack: ['Placeholder: Customize Real Stack'],
   },
 ];
 
