@@ -155,6 +155,54 @@ const placeholderItem = (
   confirmed: false,
 });
 
+const SHARED_CORE_LANGUAGES: TechStackItem[] = [
+  {
+    id: 'javascript',
+    name: 'JavaScript',
+    description: {
+      en: 'Core client & server application logic.',
+      fr: 'Logique applicative client et serveur.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'typescript',
+    name: 'TypeScript',
+    description: {
+      en: 'Strictly typed UI components, state & API schemas.',
+      fr: 'Composants UI, états et schémas API typés.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'html',
+    name: 'HTML5',
+    description: {
+      en: 'Accessible semantic web markup & app shell.',
+      fr: 'Structure sémantique HTML5 et PWA.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'css',
+    name: 'CSS3',
+    description: {
+      en: 'Responsive design tokens, grids & animations.',
+      fr: 'Grilles responsives et animations CSS3.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'sql',
+    name: 'SQL',
+    description: {
+      en: 'Relational queries, migrations & structured schemas.',
+      fr: 'Requêtes relationnelles SQL et migrations.',
+    },
+    confirmed: true,
+  },
+];
+
 export const ENGINEERING_PROJECTS: EngineeringProject[] = [
   {
     id: 'wollega-internship',
@@ -222,14 +270,7 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       ],
     },
     techGroups: {
-      languages: [
-        placeholderItem(
-          'placeholder-lang',
-          'Languages (Editable Placeholder)',
-          'Verify used languages in repo: JavaScript, TypeScript, HTML5, CSS3, SQL.',
-          'À confirmer dans le dépôt : JavaScript, TypeScript, HTML5, CSS3, SQL.'
-        ),
-      ],
+      languages: SHARED_CORE_LANGUAGES,
       frontend: [
         placeholderItem(
           'placeholder-fe',
@@ -614,14 +655,7 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       ],
     },
     techGroups: {
-      languages: [
-        placeholderItem(
-          'placeholder-lang',
-          'Languages (Editable Placeholder)',
-          'Verify used languages in repo: JavaScript, TypeScript, Python, SQL, HTML5, CSS3.',
-          'À confirmer : JavaScript, TypeScript, Python, SQL, HTML5, CSS3.'
-        ),
-      ],
+      languages: SHARED_CORE_LANGUAGES,
       frontend: [
         placeholderItem(
           'placeholder-fe',
@@ -756,14 +790,7 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       ],
     },
     techGroups: {
-      languages: [
-        placeholderItem(
-          'placeholder-lang',
-          'Languages (Editable Placeholder)',
-          'Verify used languages: JavaScript, TypeScript, PHP, Dart, SQL, HTML5, CSS3.',
-          'À confirmer : JavaScript, TypeScript, PHP, Dart, SQL, HTML5, CSS3.'
-        ),
-      ],
+      languages: SHARED_CORE_LANGUAGES,
       frontend: [
         placeholderItem(
           'placeholder-fe',
