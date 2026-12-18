@@ -48,11 +48,11 @@ const DESKTOP_POSITIONS: Record<ShipNode['id'], { x: number; y: number }> = {
 };
 
 const MOBILE_VERTICAL_ORDER: { id: ShipNode['id']; topPct: number }[] = [
-  { id: 'bridge', topPct: 10 },
-  { id: 'shuttlebay', topPct: 26.5 },
-  { id: 'holodeck', topPct: 43 },
-  { id: 'quarters', topPct: 59.5 },
-  { id: 'engineering', topPct: 76 },
+  { id: 'bridge', topPct: 13 },
+  { id: 'shuttlebay', topPct: 27.5 },
+  { id: 'holodeck', topPct: 42 },
+  { id: 'quarters', topPct: 56.5 },
+  { id: 'engineering', topPct: 71 },
 ];
 
 const ORIGINAL_CYAN_PALETTE = {
@@ -714,18 +714,20 @@ export function StarshipHub({
     <div
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-screen w-full overflow-hidden"
+      className="relative min-h-[100dvh] w-full overflow-hidden"
     >
       {/* Custom Three.js WebGL Engine Glow + Hyperspace Shader Layer */}
       <DepartureShaderCanvas active={isLaunching} uniformStateRef={uniformStateRef} />
 
       {/* ================= DESKTOP FULL-BLEED STARSHIP ================= */}
-      <div className="relative hidden h-screen w-full sm:block">
+      <div className="relative hidden h-[100dvh] w-full sm:block">
         <div ref={shipStageRef} className="absolute inset-0 will-change-transform">
           <div ref={bgRef} className="absolute inset-0 will-change-transform">
             <img
               src="/images/ethiopia-fullstack.jpg"
               alt="ETHIOPIA FULLSTACK Starship"
+              loading="eager"
+              decoding="async"
               className="h-full w-full object-cover object-center animate-float-ship"
               draggable={false}
             />
@@ -906,7 +908,7 @@ export function StarshipHub({
       </div>
 
       {/* ================= MOBILE VERTICAL ROCKET STAGE ================= */}
-      <div className="relative h-screen min-h-[700px] w-full overflow-hidden sm:hidden">
+      <div className="relative h-[100dvh] min-h-[590px] w-full overflow-hidden sm:hidden">
         <div ref={mobileRocketRef} className="absolute inset-0 will-change-transform">
           <MobileRocketBackdrop />
           {/* Mobile Rocket Thruster Exhaust Glow */}
@@ -919,7 +921,11 @@ export function StarshipHub({
           />
         </div>
 
-        <div className="pointer-events-none absolute left-4 top-[43%] z-20 -translate-y-1/2">
+        <div
+          className={`pointer-events-none fixed left-4 z-[36] transition-all duration-700 ease-out sm:hidden ${
+            anyDocked ? 'top-2.5 scale-75' : 'top-[42%] -translate-y-1/2 scale-100'
+          }`}
+        >
           <CrystalSEmblem
             flagActive={flagActive}
             className="h-9 w-9 drop-shadow-[0_0_16px_rgba(56,189,248,0.85)]"
@@ -930,7 +936,7 @@ export function StarshipHub({
         <nav
           ref={mobileTopNavRef}
           aria-label="Mobile top navigation"
-          className={`fixed inset-x-3 top-14 z-[35] flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 rounded-xl border border-cyan-400/20 bg-[#040a18]/85 px-3 py-2.5 shadow-lg backdrop-blur-xl transition-opacity duration-500 ${
+          className={`fixed inset-x-3 top-14 z-[35] flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-xl border border-cyan-400/20 bg-[#040a18]/85 px-2.5 py-2 shadow-lg backdrop-blur-xl transition-opacity duration-500 ${
             anyDocked ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
           }`}
         >
@@ -946,7 +952,7 @@ export function StarshipHub({
                 type="button"
                 disabled={isLaunching}
                 onClick={() => handleNodeClick(id)}
-                className="font-mono text-[10px] font-semibold tracking-[0.16em] text-slate-200 transition-colors hover:text-cyan-300 focus:outline-none active:scale-95"
+                className="inline-flex min-h-[36px] touch-manipulation items-center px-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-slate-200 transition-colors hover:text-cyan-300 focus:outline-none active:scale-95"
                 aria-label={`${node.deckLabel[locale]} — ${node.hoverLabel[locale]}`}
               >
                 {node.deckLabel[locale]}
@@ -955,7 +961,7 @@ export function StarshipHub({
               <span
                 key={`mob-spacer-${id}`}
                 aria-hidden="true"
-                className="invisible select-none font-mono text-[10px] font-semibold tracking-[0.16em]"
+                className="invisible inline-flex min-h-[36px] select-none items-center px-1.5 font-mono text-[10px] font-semibold tracking-[0.14em]"
               >
                 {node.deckLabel[locale]}
               </span>
@@ -998,16 +1004,16 @@ export function StarshipHub({
                     style={{ animationDelay: `${idx * 0.45}s` }}
                   >
                     <div
-                      className={`relative h-[74px] w-[74px] overflow-hidden rounded-full border-2 ${palette.border} ${palette.shadow}`}
+                      className={`relative h-16 w-16 min-[390px]:h-[72px] min-[390px]:w-[72px] overflow-hidden rounded-full border-2 ${palette.border} ${palette.shadow}`}
                     >
-                      <PortalLens id={id} />
+                      <PortalLens id={node.id} />
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-inset ring-white/25"
                       />
                     </div>
                     <div
-                      className={`mt-1.5 inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] shadow-md ${palette.pill}`}
+                      className={`mt-1 inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] shadow-md ${palette.pill}`}
                     >
                       <span className="text-[9px] opacity-80">❖</span>
                       <span>{node.deckLabel[locale]}</span>
@@ -1026,7 +1032,7 @@ export function StarshipHub({
           <button
             type="button"
             onClick={() => startLaunchSequence('engineering', false)}
-            className="group inline-flex items-center gap-2.5 rounded-full border border-cyan-300/55 bg-[#061326]/85 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.2em] text-cyan-100 shadow-[0_0_28px_rgba(56,189,248,0.35)] backdrop-blur-xl transition-all hover:scale-105 hover:border-cyan-200 hover:bg-cyan-400 hover:text-slate-950 hover:shadow-[0_0_36px_rgba(56,189,248,0.75)] active:scale-95"
+            className="group inline-flex min-h-[44px] touch-manipulation items-center gap-2.5 rounded-full border border-cyan-300/55 bg-[#061326]/85 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.2em] text-cyan-100 shadow-[0_0_28px_rgba(56,189,248,0.35)] backdrop-blur-xl transition-all hover:scale-105 hover:border-cyan-200 hover:bg-cyan-400 hover:text-slate-950 hover:shadow-[0_0_36px_rgba(56,189,248,0.75)] active:scale-95"
           >
             <Rocket className="h-3.5 w-3.5 text-cyan-300 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-slate-950" />
             <span>{locale === 'en' ? 'START MISSION' : 'LANCER LA MISSION'}</span>

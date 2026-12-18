@@ -49,7 +49,7 @@ export function StarfieldCanvas({
     let height = (canvas.height = window.innerHeight);
 
     const originalPalette = ['#ffffff', '#e0f2fe', '#bae6fd', '#93c5fd'];
-    const count = 270;
+    const count = width < 640 ? 125 : 270;
 
     const stars: StreakStar[] = Array.from({ length: count }, (_, i) => {
       const layer = Math.random();

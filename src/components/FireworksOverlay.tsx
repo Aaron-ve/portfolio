@@ -106,9 +106,10 @@ export function FireworksOverlay({
 
     const detonate = (r: Rocket) => {
       playFireworkBurst(soundRef.current);
+      const density = width < 640 ? 0.58 : 1;
 
       if (r.style === 'ring') {
-        const count = 56;
+        const count = Math.round(56 * density);
         const speed = 4.6 + Math.random() * 1.8;
         for (let i = 0; i < count; i++) {
           const angle = (i / count) * Math.PI * 2;
@@ -131,7 +132,7 @@ export function FireworksOverlay({
 
       if (r.style === 'double') {
         for (let ring = 0; ring < 2; ring++) {
-          const count = ring === 0 ? 40 : 72;
+          const count = Math.round((ring === 0 ? 40 : 72) * density);
           const baseSpeed = ring === 0 ? 2.6 : 5.4;
           const color = ring === 0 ? r.secondaryHue : r.hue;
           for (let i = 0; i < count; i++) {
@@ -156,7 +157,7 @@ export function FireworksOverlay({
       }
 
       // Chrysanthemum full spherical burst
-      const count = 88;
+      const count = Math.round(88 * density);
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
         const spd = 1.6 + Math.random() * 5.6;

@@ -97,10 +97,16 @@ export default function App() {
 
   return (
     <div
-      className={`relative min-h-screen bg-[#02050d] text-slate-100 ${
+      className={`relative min-h-[100dvh] overflow-x-clip bg-[#02050d] text-slate-100 ${
         highContrast ? 'brightness-110 contrast-105' : ''
       }`}
     >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:border focus:border-sky-400 focus:bg-[#050d1f] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-white"
+      >
+        {locale === 'en' ? 'Skip to main content' : 'Aller au contenu principal'}
+      </a>
       {/* 5-Second Opening Waving Flag Loader (plays ONLY on initial portfolio load) */}
       {showIntro && <FlagIntroLoader locale={locale} onComplete={handleIntroComplete} />}
 
@@ -129,7 +135,7 @@ export default function App() {
         />
       )}
 
-      <main className="relative z-10">
+      <main id="main-content" className="relative z-10 overflow-x-clip">
         {activeDeck === 'hub' && !showIntro && (
           <StarshipHub
             locale={locale}

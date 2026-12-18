@@ -227,7 +227,7 @@ export function BackgroundMusicPlayer({
               href={YOUTUBE_SHARE_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-[#050d1f]/80 px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-cyan-200 backdrop-blur-xl transition hover:border-cyan-300 hover:text-white"
+              className="inline-flex min-h-[38px] touch-manipulation items-center gap-2 rounded-full border border-cyan-400/30 bg-[#050d1f]/80 px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-cyan-200 backdrop-blur-xl transition hover:border-cyan-300 hover:text-white"
             >
               <Music className="h-3 w-3 text-cyan-400" />
               <span>{locale === 'en' ? 'PLAY THEME' : 'LIRE THÈME'}</span>
@@ -238,8 +238,9 @@ export function BackgroundMusicPlayer({
               type="button"
               onClick={togglePlay}
               disabled={!ready}
+              aria-pressed={isPlaying}
               aria-label={isPlaying ? 'Pause background music' : 'Play background music'}
-              className="group inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-[#050d1f]/80 px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-slate-200 backdrop-blur-xl transition hover:border-cyan-300 hover:text-white disabled:opacity-50"
+              className="group inline-flex min-h-[38px] touch-manipulation items-center gap-2 rounded-full border border-cyan-400/30 bg-[#050d1f]/80 px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-slate-200 backdrop-blur-xl transition hover:border-cyan-300 hover:text-white disabled:opacity-50"
             >
               {isPlaying ? (
                 <>

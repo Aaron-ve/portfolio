@@ -10,13 +10,32 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    overscroll-behavior-x: none;
+  }
+
   html,
   body {
     background-color: var(--ship-bg);
     color: #f1f5f9;
     font-family: 'Inter', system-ui, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
+
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .font-editorial {
@@ -601,6 +620,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .intake-option-card,
   .intake-option-card::before,
   .intake-icon-badge,

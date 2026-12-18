@@ -89,7 +89,7 @@ export function ProjectDetailModal({ project, locale, onClose }: ProjectDetailMo
                   </button>
                 </div>
               </div>
-              <div className="mt-3 grid grid-cols-4 gap-2 font-mono text-xs">
+              <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-4">
                 <div className="rounded bg-slate-900 p-2.5 text-white">
                   {optiscioMode === 'training' ? '2,840 kcal' : '2,280 kcal'}
                 </div>

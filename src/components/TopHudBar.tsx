@@ -62,45 +62,51 @@ export function TopHudBar({
           </button>
         )}
 
-        {/* Right: Minimal Icons matching video top-right */}
-        <div className="pointer-events-auto flex items-center gap-1.5 px-1 py-1 text-slate-300">
+        {/* Right: Touch-friendly Minimal Controls matching top-right */}
+        <div className="pointer-events-auto flex items-center gap-1 px-1 py-0.5 text-slate-300 sm:gap-1.5">
           <button
             type="button"
             onClick={onToggleContrast}
+            aria-pressed={highContrast}
+            aria-label={highContrast ? 'Switch to standard lighting' : 'Switch to tactical lighting'}
             title={highContrast ? 'Standard Lighting' : 'Tactical Lighting'}
-            className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-slate-800/70 hover:text-amber-300"
+            className="flex h-9 w-9 touch-manipulation items-center justify-center rounded-full transition hover:bg-slate-800/70 hover:text-amber-300 sm:h-8 sm:w-8"
           >
-            <SunMoon className="h-3.5 w-3.5" />
+            <SunMoon className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
           </button>
 
           <button
             type="button"
             onClick={onToggleLocale}
+            aria-label={`Switch language, currently ${locale.toUpperCase()}`}
             title="Switch Language (EN / FR)"
-            className="inline-flex h-7 items-center gap-1 rounded-full px-1.5 font-mono text-[11px] font-semibold text-slate-200 transition hover:bg-slate-800/70 hover:text-sky-300"
+            className="inline-flex h-9 touch-manipulation items-center gap-1 rounded-full px-2 font-mono text-[11px] font-semibold text-slate-200 transition hover:bg-slate-800/70 hover:text-sky-300 sm:h-8 sm:px-2"
           >
-            <Globe className="h-3.5 w-3.5 text-sky-400" />
+            <Globe className="h-4 w-4 text-sky-400 sm:h-3.5 sm:w-3.5" />
             <span>{locale.toUpperCase()}</span>
           </button>
 
           <button
             type="button"
             onClick={onToggleSound}
+            aria-pressed={soundEnabled}
+            aria-label={soundEnabled ? 'Mute ship audio' : 'Enable ship audio'}
             title={soundEnabled ? 'Mute Ship Audio' : 'Enable Ship Audio'}
-            className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-slate-800/70 hover:text-sky-300"
+            className="flex h-9 w-9 touch-manipulation items-center justify-center rounded-full transition hover:bg-slate-800/70 hover:text-sky-300 sm:h-8 sm:w-8"
           >
             {soundEnabled ? (
-              <Volume2 className="h-3.5 w-3.5 text-sky-400" />
+              <Volume2 className="h-4 w-4 text-sky-400 sm:h-3.5 sm:w-3.5" />
             ) : (
-              <VolumeX className="h-3.5 w-3.5 text-slate-400" />
+              <VolumeX className="h-4 w-4 text-slate-400 sm:h-3.5 sm:w-3.5" />
             )}
           </button>
 
           <button
             type="button"
             onClick={onOpenPalette}
+            aria-label="Open navigation menu"
             title="Command Deck (⌘K)"
-            className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-slate-800/70 hover:text-white sm:w-auto sm:gap-1 sm:px-2"
+            className="flex h-9 w-9 touch-manipulation items-center justify-center rounded-full transition hover:bg-slate-800/70 hover:text-white sm:h-8 sm:w-auto sm:gap-1 sm:px-2"
           >
             <Menu className="h-4 w-4 sm:hidden" />
             <Command className="hidden h-3 w-3 text-sky-400 sm:inline" />
@@ -111,25 +117,29 @@ export function TopHudBar({
 
       {/* Subtle mobile/tablet deck quick-switcher pill strip */}
       {!isHub && (
-        <div className="pointer-events-auto mt-3 flex justify-start gap-1.5 overflow-x-auto pb-1 sm:justify-center lg:hidden">
+        <nav
+          aria-label="Mobile deck navigation"
+          className="no-scrollbar pointer-events-auto mt-2.5 flex justify-start gap-2 overflow-x-auto pb-1 sm:justify-center lg:hidden"
+        >
           {SHIP_NODES.map((node) => {
             const active = activeDeck === node.id;
             return (
               <button
                 key={node.id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => onSelectDeck(node.id)}
-                className={`shrink-0 rounded-full border px-3 py-1 font-mono text-[10px] tracking-wider backdrop-blur-md transition ${
+                className={`inline-flex min-h-[36px] shrink-0 touch-manipulation items-center rounded-full border px-3.5 py-1.5 font-mono text-[10px] tracking-wider backdrop-blur-md transition ${
                   active
                     ? 'border-sky-300 bg-sky-400 font-semibold text-slate-950'
-                    : 'border-slate-800 bg-[#060d1d]/85 text-slate-300'
+                    : 'border-slate-800 bg-[#060d1d]/85 text-slate-300 hover:border-sky-400/50 hover:text-white'
                 }`}
               >
                 {node.hoverLabel[locale]}
               </button>
             );
           })}
-        </div>
+        </nav>
       )}
     </header>
   );

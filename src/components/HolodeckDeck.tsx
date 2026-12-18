@@ -241,6 +241,8 @@ export function HolodeckDeck({ locale, soundEnabled }: HolodeckDeckProps) {
               <button
                 key={skill.id}
                 type="button"
+                aria-label={`${skill.name} — ${skill.level}%`}
+                aria-pressed={active}
                 onMouseEnter={() => {
                   setHoveredId(skill.id);
                   setActiveSkill(skill);
@@ -257,7 +259,7 @@ export function HolodeckDeck({ locale, soundEnabled }: HolodeckDeckProps) {
                   borderColor: active ? '#e0f2fe' : 'rgba(148, 163, 184, 0.28)',
                   boxShadow: active ? `0 0 26px ${skill.color}aa` : undefined,
                 }}
-                className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-[#060f20]/90 transition-all duration-150 sm:h-10 sm:w-10 ${
+                className={`absolute flex h-8 w-8 touch-manipulation -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border bg-[#060f20]/90 transition-all duration-150 sm:h-10 sm:w-10 ${
                   !visible ? 'opacity-15' : dimmed ? 'opacity-65' : 'opacity-100'
                 } ${active ? 'z-20 scale-125' : 'z-10 hover:scale-125'}`}
                 title={skill.name}
@@ -359,11 +361,12 @@ export function HolodeckDeck({ locale, soundEnabled }: HolodeckDeckProps) {
                 <button
                   key={skill.id}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => {
                     setActiveSkill(skill);
                     playHoverBlip(soundEnabled);
                   }}
-                  className={`rounded-xl border p-3 text-left transition ${
+                  className={`min-h-[56px] touch-manipulation rounded-xl border p-3 text-left transition ${
                     selected
                       ? 'border-sky-400 bg-sky-400/10'
                       : 'border-slate-800 bg-[#071022]/90'
