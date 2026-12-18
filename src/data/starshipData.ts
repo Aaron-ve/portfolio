@@ -12,12 +12,15 @@ export interface ShipNode {
 
 export interface EngineeringProject {
   id: string;
+  order: string;
   code: string;
   name: string;
+  tagline: Record<Locale, string>;
   section: 'mine' | 'client';
   platform: string;
   statusBadge: string;
   accent: 'emerald' | 'amber' | 'sky';
+  imageUrl: string;
   description: Record<Locale, string>;
   actionType: 'drag' | 'shuttlebay';
   highlights: Record<Locale, string[]>;
@@ -89,7 +92,10 @@ export const SHIP_NODES: ShipNode[] = [
     hoverLabel: { en: 'PROJECTS', fr: 'PROJETS' },
     xPercent: 60,
     yPercent: 33,
-    subtitle: { en: 'Optiscio, Frugace, Pawlity', fr: 'Optiscio, Frugace, Pawlity' },
+    subtitle: {
+      en: 'Wollega University, Buna Dating, School, E-Commerce',
+      fr: 'Wollega University, Buna Dating, School, E-Commerce',
+    },
   },
   {
     id: 'holodeck',
@@ -103,85 +109,140 @@ export const SHIP_NODES: ShipNode[] = [
 
 export const ENGINEERING_PROJECTS: EngineeringProject[] = [
   {
-    id: 'optiscio',
-    code: 'ID-001/OPTISCIO',
-    name: 'Optiscio',
+    id: 'wollega-internship',
+    order: '01',
+    code: '01 — WOLLEGA UNIVERSITY',
+    name: 'Wollega University',
+    tagline: {
+      en: 'Internship Management System',
+      fr: 'Système de Gestion des Stages',
+    },
     section: 'mine',
-    platform: 'iOS / Android Mobile App',
-    statusBadge: '00/0 LIVE',
-    accent: 'emerald',
-    description: {
-      en: 'Personalized nutrition planning mobile app — macros, micronutrients, periodization.',
-      fr: 'Application mobile de planification nutritionnelle — macros, micronutriments, périodisation.',
-    },
-    actionType: 'drag',
-    highlights: {
-      en: [
-        'Dynamic training-day vs rest-day macro periodization',
-        'Granular micronutrient daily target tracking',
-        'Fluid React Native & Expo mobile interface',
-      ],
-      fr: [
-        'Périodisation dynamique jours d’entraînement vs repos',
-        'Suivi précis des objectifs en micronutriments',
-        'Interface mobile fluide sous React Native & Expo',
-      ],
-    },
-    stack: ['React Native', 'Expo', 'TypeScript', 'Figma', 'REST API'],
-  },
-  {
-    id: 'frugace',
-    code: 'ID-002/FRUGACE',
-    name: 'Frugace',
-    section: 'mine',
-    platform: 'iOS / Android Mobile App',
-    statusBadge: '03/0 DATA PIPELINE',
-    accent: 'amber',
-    description: {
-      en: 'Mobile app for grocery budget optimization — computes the best store × deals combination.',
-      fr: 'Application mobile d’optimisation du budget courses — calcule la meilleure combinaison enseignes × promos.',
-    },
-    actionType: 'shuttlebay',
-    highlights: {
-      en: [
-        '140,000+ products tracked across 7 major retailers',
-        'Automated data normalization & deal-matching pipeline',
-        'Combinatorial basket solver minimizing grocery spend',
-      ],
-      fr: [
-        'Plus de 140 000 produits suivis sur 7 grandes enseignes',
-        'Pipeline automatisé de normalisation des prix et promos',
-        'Solveur de panier optimisant la combinaison d’enseignes',
-      ],
-    },
-    stack: ['Python', 'Data Pipeline', 'React Native', 'Algorithm', 'Cloud'],
-  },
-  {
-    id: 'pawlity',
-    code: 'ID-003/PAWLITY',
-    name: 'Pawlity',
-    section: 'client',
-    platform: 'iOS / Android Mobile App + 3 Web Surface',
-    statusBadge: '00/0 LIVE',
+    platform: 'Web Application',
+    statusBadge: '2026 · LIVE SYSTEM',
     accent: 'sky',
+    imageUrl:
+      'https://images.openai.com/static-rsc-4/fJ6cdquRZYp1jq4EUWfWBl-mcCZAf3JHG99SKmY7mT1Oy4VmqqLKplfSPjY903wbwQqGN1ByZr6XWtA8C-wq3LbxIy-YEB5D1GH_Z3NrXdg0FlhNIE-7jDu59EsMBq2cWNOMQUPVDZmIw_Ds0fd1xpTUKtkezqee6noHyxgchYQ?purpose=inline',
     description: {
-      en: 'Pet services marketplace — client app, partner portal, admin back-office and website on a single back-end.',
-      fr: 'Marketplace de services animaliers — app client, portail partenaire, back-office admin et site web sur un backend unique.',
+      en: 'End-to-end university internship placement, supervisor tracking, attendance logs, and evaluation workflow for Wollega University.',
+      fr: 'Plateforme complète de placement en stage universitaire, suivi des encadrants et évaluations pour Wollega University.',
     },
     actionType: 'drag',
     highlights: {
       en: [
-        '4 synchronized interfaces sharing 1 unified backend core',
-        'Role-isolated Row Level Security (RLS) policies',
-        'End-to-end bookings, partner onboarding & admin moderation',
+        'Student placement matching across host organizations',
+        'Real-time advisor & company supervisor evaluations',
+        'Automated digital logbooks & completion reports',
       ],
       fr: [
-        '4 interfaces synchronisées sur un backend unifié',
-        'Politiques Row Level Security (RLS) par rôle',
-        'Réservations, espace prestataire et modération admin',
+        'Mise en relation des étudiants et entreprises d’accueil',
+        'Évaluations en temps réel des tuteurs et encadrants',
+        'Carnets de suivi numériques et rapports automatisés',
       ],
     },
-    stack: ['React', 'React Native', 'TypeScript', 'Supabase', 'RLS', 'Edge Functions'],
+    stack: ['React', 'TypeScript', 'Node.js', 'Tailwind CSS', 'PostgreSQL'],
+  },
+  {
+    id: 'buna-dating',
+    order: '02',
+    code: '02 — BUNA DATING',
+    name: 'Buna Dating',
+    tagline: {
+      en: 'AI-Powered Social Dating',
+      fr: 'Rencontres Sociales Propulsées par l’IA',
+    },
+    section: 'mine',
+    platform: 'Mobile-First Platform',
+    statusBadge: '2026 · AI MATCHING',
+    accent: 'amber',
+    imageUrl:
+      'https://images.openai.com/static-rsc-4/4Lc3ROpOXCvvoxviP2WNYT0pPlSoZFYLJUfixB_0MPUArEqddptVRKf37uB02831QBAq52F9WA9PxN8uBk4ySHO2B58fi_6p5Fsk0tcy98pb30BDKPjRefuBhBEi-C2533S-uRYG_0faIshMTOqc_ft_i9ZCnVq-sWYfo82DbGo?purpose=inline',
+    description: {
+      en: 'AI-powered social dating platform crafted mobile-first with cultural compatibility matching, live chat, and verified profiles.',
+      fr: 'Plateforme sociale de rencontre mobile-first avec matching IA culturel, messagerie temps réel et profils vérifiés.',
+    },
+    actionType: 'drag',
+    highlights: {
+      en: [
+        'AI compatibility scoring & smart icebreaker prompts',
+        'Touch-first swipe cards & real-time WebSocket messaging',
+        'Privacy controls & multi-step profile verification',
+      ],
+      fr: [
+        'Score de compatibilité IA et amorces de conversation',
+        'Cartes tactiles fluides et messagerie WebSocket temps réel',
+        'Contrôles de confidentialité et vérification des profils',
+      ],
+    },
+    stack: ['React Native', 'TypeScript', 'AI Matching', 'Node.js', 'WebSockets'],
+  },
+  {
+    id: 'school-management',
+    order: '03',
+    code: '03 — SCHOOL MANAGEMENT',
+    name: 'School Management',
+    tagline: {
+      en: 'Academic Management Portal',
+      fr: 'Portail de Gestion Académique',
+    },
+    section: 'mine',
+    platform: 'Web Application',
+    statusBadge: '2026 · ADMIN SUITE',
+    accent: 'emerald',
+    imageUrl:
+      'https://images.openai.com/static-rsc-4/QKCfIH8qCA0fELHwqzRlZIhW_Xlr6neLWm_dd63YofxQ6m0o8FAQBGkYyQ3ubsRItuZoC2GCyCdm_yADbr3uVQKLlhGKuXqTCkXb9SOb5O0XsfVVzwaDYDjKFou2-0DUCq7WwZPIHW7cUegDrEj7BG2Osa0pS6gF6hUJevvKwDc?purpose=inline',
+    description: {
+      en: 'Unified academic management portal uniting student enrollment, gradebooks, attendance analytics, timetables, and parent communications.',
+      fr: 'Portail académique unifié centralisant inscriptions, bulletins, assiduité, emplois du temps et suivi parental.',
+    },
+    actionType: 'drag',
+    highlights: {
+      en: [
+        'Role-based dashboards for admins, teachers, and students',
+        'Automated GPA calculation, transcripts & attendance metrics',
+        'Fee billing schedules & instant class timetable updates',
+      ],
+      fr: [
+        'Tableaux de bord dédiés direction, enseignants et élèves',
+        'Calcul automatique des moyennes, bulletins et absences',
+        'Suivi des frais scolaires et emplois du temps dynamiques',
+      ],
+    },
+    stack: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'REST API'],
+  },
+  {
+    id: 'ecommerce-platform',
+    order: '04',
+    code: '04 — E-COMMERCE',
+    name: 'E-Commerce',
+    tagline: {
+      en: 'Online Shopping Platform',
+      fr: 'Plateforme E-Commerce Moderne',
+    },
+    section: 'mine',
+    platform: 'Digital Commerce',
+    statusBadge: '2026 · COMMERCE',
+    accent: 'sky',
+    imageUrl:
+      'https://images.openai.com/static-rsc-4/bloez6Qdt2kx3w_ZnpTH9ToOSJSLMPXVZUTglJ2zbEcR-N7RWfNNou8Y8_3zcI7_bNzz2UH_o3cIQgLoQkBPaMdQSp0kob9RLGGZFTVIJfStWOPfGgRbamJb9WQ_vFu5VrkPZkj_wYEQfpn4vQzkUKhjpeDRdocbwWCtouQYDwg?purpose=inline',
+    description: {
+      en: 'High-converting online shopping platform with curated storefronts, smart catalog filtering, instant cart checkout, and merchant analytics.',
+      fr: 'Plateforme e-commerce haute conversion avec vitrines soignées, filtres intelligents, panier rapide et analytique marchand.',
+    },
+    actionType: 'drag',
+    highlights: {
+      en: [
+        'Responsive storefront builder & multi-variant inventory UI',
+        'Fast slide-over cart, promo engine & order tracking',
+        'Merchant dashboard for revenue, stock & conversion funnels',
+      ],
+      fr: [
+        'Vitrine responsive et gestion multi-variantes des stocks',
+        'Panier instantané, promotions et suivi des commandes',
+        'Console marchand pour ventes, stocks et conversions',
+      ],
+    },
+    stack: ['React', 'TypeScript', 'Node.js', 'Stripe', 'Tailwind CSS'],
   },
 ];
 

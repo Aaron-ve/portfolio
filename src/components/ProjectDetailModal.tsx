@@ -1,7 +1,6 @@
-import { CheckCircle2, Layers, Move, Shield, Smartphone, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, GraduationCap, Heart, Layers, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { useState } from 'react';
 import type { EngineeringProject, Locale } from '../data/starshipData';
-import { ThreeProjectCanvas } from './ThreeProjectCanvas';
 
 interface ProjectDetailModalProps {
   project: EngineeringProject | null;
@@ -10,9 +9,10 @@ interface ProjectDetailModalProps {
 }
 
 export function ProjectDetailModal({ project, locale, onClose }: ProjectDetailModalProps) {
-  const [optiscioMode, setOptiscioMode] = useState<'training' | 'rest'>('training');
-  const [frugaceSplit, setFrugaceSplit] = useState(true);
-  const [pawlitySurface, setPawlitySurface] = useState<'client' | 'partner' | 'admin' | 'web'>('client');
+  const [internshipView, setInternshipView] = useState<'students' | 'supervisors'>('students');
+  const [datingMode, setDatingMode] = useState<'ai' | 'explore'>('ai');
+  const [schoolView, setSchoolView] = useState<'academics' | 'attendance'>('academics');
+  const [shopTier, setShopTier] = useState<'storefront' | 'checkout'>('storefront');
 
   if (!project) return null;
 
@@ -21,10 +21,11 @@ export function ProjectDetailModal({ project, locale, onClose }: ProjectDetailMo
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
+      aria-label={project.name}
       onClick={onClose}
     >
       <div
-        className="hud-glass max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-6 sm:p-8 animate-deck-enter"
+        className="hud-glass max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl p-5 sm:p-8 animate-deck-enter"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
@@ -33,133 +34,206 @@ export function ProjectDetailModal({ project, locale, onClose }: ProjectDetailMo
             <h3 className="mt-1 font-editorial text-3xl font-semibold text-white">
               {project.name}
             </h3>
-            <p className="mt-0.5 font-mono text-xs text-slate-400">{project.platform}</p>
+            <p className="mt-0.5 font-mono text-xs text-slate-300">
+              {project.tagline[locale]} · <span className="text-sky-300">{project.platform}</span>
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-300 hover:text-white"
+            className="flex h-9 w-9 shrink-0 touch-manipulation items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 hover:text-white"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Live 3D Model Inspector inside Modal */}
-        <div className="relative mt-4 h-56 overflow-hidden rounded-xl border border-slate-800 bg-[#030712]">
-          <ThreeProjectCanvas projectId={project.id as 'optiscio' | 'frugace' | 'pawlity'} />
-          <span className="pointer-events-none absolute bottom-2.5 left-3 inline-flex items-center gap-1 font-mono text-[10px] text-slate-400">
-            <Move className="h-3 w-3 text-sky-400" />
-            {locale === 'en' ? 'DRAG 3D OBJECT' : 'GLISSER EN 3D'}
+        {/* High-res Project Preview Banner */}
+        <div className="relative mt-4 aspect-[16/9] overflow-hidden rounded-xl border border-slate-800 bg-[#030712]">
+          <img
+            src={project.imageUrl}
+            alt={`${project.name} preview`}
+            className="h-full w-full object-cover object-top"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030712]/70 via-transparent to-transparent"
+          />
+          <span className="pointer-events-none absolute bottom-3 left-3 rounded-md border border-slate-700/80 bg-[#050a16]/85 px-2.5 py-1 font-mono text-[10px] tracking-wider text-sky-200 backdrop-blur-sm">
+            {project.statusBadge}
           </span>
         </div>
 
         <p className="mt-4 text-sm leading-relaxed text-slate-200">{project.description[locale]}</p>
 
+        {/* Interactive Module Preview per Product */}
         <div className="mt-5 rounded-xl border border-slate-800 bg-[#040915] p-4">
-          {project.id === 'optiscio' && (
+          {project.id === 'wollega-internship' && (
             <div>
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-300">
-                  <Smartphone className="h-3.5 w-3.5" />
-                  Periodization Live Preview
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-sky-300">
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  Wollega Internship Portal
                 </span>
                 <div className="flex gap-1 font-mono text-[10px]">
                   <button
                     type="button"
-                    onClick={() => setOptiscioMode('training')}
-                    className={`rounded px-2 py-1 ${
-                      optiscioMode === 'training'
-                        ? 'bg-emerald-400 font-bold text-slate-950'
+                    onClick={() => setInternshipView('students')}
+                    className={`min-h-[30px] touch-manipulation rounded px-2.5 py-1 ${
+                      internshipView === 'students'
+                        ? 'bg-sky-400 font-bold text-slate-950'
                         : 'bg-slate-900 text-slate-400'
                     }`}
                   >
-                    Training Day
+                    Student View
                   </button>
                   <button
                     type="button"
-                    onClick={() => setOptiscioMode('rest')}
-                    className={`rounded px-2 py-1 ${
-                      optiscioMode === 'rest'
-                        ? 'bg-emerald-400 font-bold text-slate-950'
+                    onClick={() => setInternshipView('supervisors')}
+                    className={`min-h-[30px] touch-manipulation rounded px-2.5 py-1 ${
+                      internshipView === 'supervisors'
+                        ? 'bg-sky-400 font-bold text-slate-950'
                         : 'bg-slate-900 text-slate-400'
                     }`}
                   >
-                    Rest Day
+                    Supervisor View
                   </button>
                 </div>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-4">
+              <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-3">
                 <div className="rounded bg-slate-900 p-2.5 text-white">
-                  {optiscioMode === 'training' ? '2,840 kcal' : '2,280 kcal'}
+                  {internshipView === 'students' ? 'Weekly Logbooks' : 'Approval Queue'}
                 </div>
-                <div className="rounded bg-slate-900 p-2.5 text-emerald-300">P: 175g</div>
                 <div className="rounded bg-slate-900 p-2.5 text-sky-300">
-                  C: {optiscioMode === 'training' ? '340g' : '205g'}
+                  {internshipView === 'students' ? 'Host Placement' : 'Company Rating'}
                 </div>
-                <div className="rounded bg-slate-900 p-2.5 text-amber-300">F: 85g</div>
+                <div className="col-span-2 rounded bg-slate-900 p-2.5 text-emerald-300 sm:col-span-1">
+                  {internshipView === 'students' ? 'Advisor Sign-off' : 'Final Transcript'}
+                </div>
               </div>
             </div>
           )}
 
-          {project.id === 'frugace' && (
+          {project.id === 'buna-dating' && (
             <div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-mono text-xs text-amber-300">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Basket Optimizer Preview
+                  <Heart className="h-3.5 w-3.5" />
+                  Buna AI Match Engine
                 </span>
                 <button
                   type="button"
-                  onClick={() => setFrugaceSplit((p) => !p)}
-                  className="rounded bg-amber-400/20 px-2.5 py-1 font-mono text-[10px] text-amber-200"
+                  onClick={() => setDatingMode((m) => (m === 'ai' ? 'explore' : 'ai'))}
+                  className="min-h-[30px] touch-manipulation rounded bg-amber-400/20 px-2.5 py-1 font-mono text-[10px] text-amber-200"
                 >
-                  {frugaceSplit ? 'Mode: Multi-Store Combo' : 'Mode: Single Store'}
+                  {datingMode === 'ai' ? 'Mode: AI Compatibility' : 'Mode: Social Feed'}
                 </button>
               </div>
-              <div className="mt-3 flex items-center justify-between font-mono text-sm">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs sm:text-sm">
                 <span className="text-slate-300">
-                  Total:{' '}
-                  <strong className="text-white">{frugaceSplit ? '46.80 €' : '55.90 €'}</strong>
+                  Match Signal:{' '}
+                  <strong className="text-white">
+                    {datingMode === 'ai' ? '96% Interest Alignment' : 'Nearby Verified Profiles'}
+                  </strong>
                 </span>
                 <span className="text-amber-300">
-                  {frugaceSplit ? 'Saved 14.40 € (-23.5%)' : 'Saved 5.30 € (-8.6%)'}
+                  {datingMode === 'ai' ? 'Smart Icebreakers Ready' : 'Real-Time Chat Online'}
                 </span>
               </div>
             </div>
           )}
 
-          {project.id === 'pawlity' && (
+          {project.id === 'school-management' && (
             <div>
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-sky-300">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-300">
                   <Layers className="h-3.5 w-3.5" />
-                  Unified 4-Surface Architecture
+                  Academic Portal Modules
                 </span>
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-400">
-                  <Shield className="h-3 w-3" /> RLS Guarded
-                </span>
-              </div>
-              <div className="mt-3 grid grid-cols-4 gap-1.5 font-mono text-[10px]">
-                {(['client', 'partner', 'admin', 'web'] as const).map((s) => (
+                <div className="flex gap-1 font-mono text-[10px]">
                   <button
-                    key={s}
                     type="button"
-                    onClick={() => setPawlitySurface(s)}
-                    className={`rounded border py-1.5 uppercase ${
-                      pawlitySurface === s
-                        ? 'border-sky-400 bg-sky-400/15 text-sky-200'
-                        : 'border-slate-800 bg-slate-900 text-slate-400'
+                    onClick={() => setSchoolView('academics')}
+                    className={`min-h-[30px] touch-manipulation rounded px-2.5 py-1 ${
+                      schoolView === 'academics'
+                        ? 'bg-emerald-400 font-bold text-slate-950'
+                        : 'bg-slate-900 text-slate-400'
                     }`}
                   >
-                    {s}
+                    Gradebook
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setSchoolView('attendance')}
+                    className={`min-h-[30px] touch-manipulation rounded px-2.5 py-1 ${
+                      schoolView === 'attendance'
+                        ? 'bg-emerald-400 font-bold text-slate-950'
+                        : 'bg-slate-900 text-slate-400'
+                    }`}
+                  >
+                    Attendance
+                  </button>
+                </div>
               </div>
-              <p className="mt-2.5 font-mono text-[11px] text-slate-300">
-                Active surface: <span className="uppercase text-sky-300">{pawlitySurface}</span> →
-                unified Postgres + Edge API
-              </p>
+              <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs sm:grid-cols-3">
+                <div className="rounded bg-slate-900 p-2.5 text-white">
+                  {schoolView === 'academics' ? 'GPA & Transcripts' : '97.4% Present'}
+                </div>
+                <div className="rounded bg-slate-900 p-2.5 text-emerald-300">
+                  {schoolView === 'academics' ? 'Class Timetables' : 'Daily Roll Call'}
+                </div>
+                <div className="col-span-2 rounded bg-slate-900 p-2.5 text-sky-300 sm:col-span-1">
+                  {schoolView === 'academics' ? 'Parent Portal' : 'Instant Alerts'}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {project.id === 'ecommerce-platform' && (
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs text-sky-300">
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  Digital Commerce Architecture
+                </span>
+                <div className="flex gap-1 font-mono text-[10px]">
+                  <button
+                    type="button"
+                    onClick={() => setShopTier('storefront')}
+                    className={`min-h-[30px] touch-manipulation rounded px-2.5 py-1 ${
+                      shopTier === 'storefront'
+                        ? 'bg-sky-400 font-bold text-slate-950'
+                        : 'bg-slate-900 text-slate-400'
+                    }`}
+                  >
+                    Storefront
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShopTier('checkout')}
+                    className={`min-h-[30px] touch-manipulation rounded px-2.5 py-1 ${
+                      shopTier === 'checkout'
+                        ? 'bg-sky-400 font-bold text-slate-950'
+                        : 'bg-slate-900 text-slate-400'
+                    }`}
+                  >
+                    Checkout & Ops
+                  </button>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs sm:text-sm">
+                <span className="text-slate-300">
+                  Surface:{' '}
+                  <strong className="text-white">
+                    {shopTier === 'storefront'
+                      ? 'Smart Filters & Multi-Variant Catalog'
+                      : 'Express Cart, Coupons & Fulfillment'}
+                  </strong>
+                </span>
+                <span className="inline-flex items-center gap-1 text-emerald-300">
+                  <Sparkles className="h-3.5 w-3.5" /> Mobile-Ready
+                </span>
+              </div>
             </div>
           )}
         </div>

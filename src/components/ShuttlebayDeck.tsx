@@ -23,7 +23,7 @@ export function ShuttlebayDeck({
   const [productCount, setProductCount] = useState(0);
   const [retailerCount, setRetailerCount] = useState(0);
 
-  const frugaceProject = ENGINEERING_PROJECTS.find((p) => p.id === 'frugace')!;
+  const featuredProject = ENGINEERING_PROJECTS[0];
   const currentStep = SHUTTLEBAY_STEPS.find((s) => s.step === selectedStep) ?? SHUTTLEBAY_STEPS[1];
 
   useEffect(() => {
@@ -125,7 +125,7 @@ export function ShuttlebayDeck({
                 type="button"
                 onClick={() => {
                   onSelectDeck('engineering');
-                  onOpenProjectDetail(frugaceProject);
+                  onOpenProjectDetail(featuredProject);
                 }}
                 className="w-full rounded-lg border border-slate-700 bg-slate-900/80 px-4 py-2.5 font-mono text-xs tracking-wider text-slate-300 transition hover:border-sky-400/50 hover:text-white"
               >
