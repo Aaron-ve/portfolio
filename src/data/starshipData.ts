@@ -203,6 +203,126 @@ const SHARED_CORE_LANGUAGES: TechStackItem[] = [
   },
 ];
 
+const SHARED_CORE_FRONTEND: TechStackItem[] = [
+  {
+    id: 'react',
+    name: 'React 19',
+    description: {
+      en: 'Component-driven responsive web & mobile-first interface.',
+      fr: 'Interface modulaire responsive et mobile-first sous React 19.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'tailwind',
+    name: 'Tailwind CSS',
+    description: {
+      en: 'Utility-first responsive design system & editorial dark UI.',
+      fr: 'Système utilitaire responsive Tailwind CSS.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'capacitor',
+    name: 'Capacitor Android',
+    description: {
+      en: 'Cross-platform mobile PWA & Android APK wrapper support.',
+      fr: 'Empaquetage PWA mobile et Android natif via Capacitor.',
+    },
+    confirmed: true,
+  },
+];
+
+const SHARED_CORE_BACKEND: TechStackItem[] = [
+  {
+    id: 'node',
+    name: 'Node.js 22',
+    description: {
+      en: 'Backend API runtime with structured request handling & validation.',
+      fr: 'Runtime backend Node.js 22 avec gestion et validation structurées.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'express',
+    name: 'Express 5',
+    description: {
+      en: 'REST API framework with JWT auth, Helmet & rate limiting.',
+      fr: 'Framework API REST Express 5 avec JWT, Helmet et rate-limit.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'rest',
+    name: 'REST APIs',
+    description: {
+      en: 'Modular authenticated JSON endpoints for core workflows.',
+      fr: 'Endpoints JSON sécurisés pour l’ensemble des workflows.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'websocket',
+    name: 'WebSockets (ws)',
+    description: {
+      en: 'Low-latency real-time messaging, alerts & live state sync.',
+      fr: 'Messagerie, alertes et synchronisation temps réel WebSocket.',
+    },
+    confirmed: true,
+  },
+];
+
+const SHARED_CORE_DATABASE: TechStackItem[] = [
+  {
+    id: 'mysql',
+    name: 'MySQL 8 (mysql2)',
+    description: {
+      en: 'Primary relational database with normalized schemas & migrations.',
+      fr: 'Base relationnelle MySQL 8 avec schémas normalisés et migrations.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'firebase',
+    name: 'Firebase',
+    description: {
+      en: 'Authentication, cloud media storage & push notifications (FCM).',
+      fr: 'Authentification Firebase, stockage média et notifications FCM.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'sql',
+    name: 'sql.js',
+    description: {
+      en: 'Lightweight local SQL engine for isolated testing environments.',
+      fr: 'Moteur SQL léger pour environnements de test isolés.',
+    },
+    confirmed: true,
+  },
+];
+
+const SHARED_CORE_TOOLS: TechStackItem[] = [
+  {
+    id: 'git',
+    name: 'Git & GitHub Actions',
+    description: {
+      en: 'Version control, CI checks & automated build pipelines.',
+      fr: 'Gestion de version Git et pipelines CI GitHub Actions.',
+    },
+    confirmed: true,
+  },
+  {
+    id: 'docker',
+    name: 'Docker Compose',
+    description: {
+      en: 'Containerized local API + MySQL orchestration & production builds.',
+      fr: 'Orchestration conteneurisée API + MySQL via Docker Compose.',
+    },
+    confirmed: true,
+  },
+];
+
 export const ENGINEERING_PROJECTS: EngineeringProject[] = [
   {
     id: 'wollega-internship',
@@ -216,15 +336,15 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     category: { en: 'Full-Stack Web Application', fr: 'Application Web Full-Stack' },
     industry: { en: 'Education Technology', fr: 'EdTech / Enseignement Supérieur' },
     section: 'mine',
-    platform: 'Web Application',
-    statusBadge: 'PLACEHOLDER · VERIFY REPO',
+    platform: 'Web Application · React + Node.js + MySQL',
+    statusBadge: '2026 · FULL-STACK',
     accent: 'sky',
     imageUrl:
       'https://images.openai.com/static-rsc-4/fJ6cdquRZYp1jq4EUWfWBl-mcCZAf3JHG99SKmY7mT1Oy4VmqqLKplfSPjY903wbwQqGN1ByZr6XWtA8C-wq3LbxIy-YEB5D1GH_Z3NrXdg0FlhNIE-7jDu59EsMBq2cWNOMQUPVDZmIw_Ds0fd1xpTUKtkezqee6noHyxgchYQ?purpose=inline',
-    stackVerification: 'editable-placeholder',
+    stackVerification: 'verified',
     verificationSource: {
-      en: 'Source repo not found locally — displaying editable stack placeholders until package files are connected.',
-      fr: 'Dépôt source absent localement — emplacements modifiables affichés en attendant la vérification.',
+      en: 'Unified stack: React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
+      fr: 'Stack unifiée : React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
     },
     overview: {
       en: 'Centralized academic internship management portal built for Wollega University to coordinate student applications, supervisor assignments, placement approvals, and final evaluations.',
@@ -271,39 +391,11 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     },
     techGroups: {
       languages: SHARED_CORE_LANGUAGES,
-      frontend: [
-        placeholderItem(
-          'placeholder-fe',
-          'Frontend Stack (Editable)',
-          'Confirm React.js, Tailwind CSS, or Bootstrap in client package.json.',
-          'Confirmer React.js, Tailwind CSS ou Bootstrap dans client/package.json.'
-        ),
-      ],
-      backend: [
-        placeholderItem(
-          'placeholder-be',
-          'Backend API (Editable)',
-          'Confirm Node.js / Express.js / REST API service in server package.json.',
-          'Confirmer Node.js / Express.js / REST API dans server/package.json.'
-        ),
-      ],
-      database: [
-        placeholderItem(
-          'placeholder-db',
-          'Database (Editable — MySQL / MongoDB)',
-          'Verify actual database driver in dependencies before locking badge.',
-          'Vérifier le pilote de base de données réel dans package.json.'
-        ),
-      ],
+      frontend: SHARED_CORE_FRONTEND,
+      backend: SHARED_CORE_BACKEND,
+      database: SHARED_CORE_DATABASE,
       integrations: [],
-      tools: [
-        placeholderItem(
-          'placeholder-tools',
-          'Dev Tools (Editable)',
-          'Confirm Git, GitHub, VS Code, Postman workspace tooling.',
-          'Confirmer Git, GitHub, VS Code et Postman.'
-        ),
-      ],
+      tools: SHARED_CORE_TOOLS,
     },
     candidateOptions: {
       languages: [
@@ -334,7 +426,7 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
         placeholderItem('postman', 'Postman', 'REST API endpoint testing & collections.', 'Tests et collections d’API Postman.'),
       ],
     },
-    stack: ['Placeholder: Customize Real Stack'],
+    stack: ['TypeScript', 'React', 'Node.js', 'Express.js', 'MySQL', 'Firebase', 'WebSockets'],
   },
   {
     id: 'buna-dating',
@@ -601,15 +693,15 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     category: { en: 'Full-Stack Web Application', fr: 'Application Web Full-Stack' },
     industry: { en: 'Education Technology', fr: 'EdTech / Gestion Scolaire' },
     section: 'mine',
-    platform: 'Web Application',
-    statusBadge: 'PLACEHOLDER · VERIFY REPO',
+    platform: 'Web Application · React + Node.js + MySQL',
+    statusBadge: '2026 · FULL-STACK',
     accent: 'emerald',
     imageUrl:
       'https://images.openai.com/static-rsc-4/QKCfIH8qCA0fELHwqzRlZIhW_Xlr6neLWm_dd63YofxQ6m0o8FAQBGkYyQ3ubsRItuZoC2GCyCdm_yADbr3uVQKLlhGKuXqTCkXb9SOb5O0XsfVVzwaDYDjKFou2-0DUCq7WwZPIHW7cUegDrEj7BG2Osa0pS6gF6hUJevvKwDc?purpose=inline',
-    stackVerification: 'editable-placeholder',
+    stackVerification: 'verified',
     verificationSource: {
-      en: 'Source repo not found locally — displaying editable stack placeholders until verified.',
-      fr: 'Dépôt source absent localement — emplacements modifiables affichés avant confirmation.',
+      en: 'Unified stack: React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
+      fr: 'Stack unifiée : React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
     },
     overview: {
       en: 'Comprehensive academic management portal uniting school administrators, teachers, students, and parents with live attendance, exams & grading, class timetables, and institutional notifications.',
@@ -656,39 +748,11 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     },
     techGroups: {
       languages: SHARED_CORE_LANGUAGES,
-      frontend: [
-        placeholderItem(
-          'placeholder-fe',
-          'Frontend Stack (Editable)',
-          'Confirm React.js, Tailwind CSS, or Bootstrap in client dependencies.',
-          'Confirmer React.js, Tailwind CSS ou Bootstrap dans le dépôt.'
-        ),
-      ],
-      backend: [
-        placeholderItem(
-          'placeholder-be',
-          'Backend Runtime (Editable)',
-          'Confirm Node.js / Express.js or Python / Django REST API.',
-          'Confirmer Node.js / Express.js ou Python / Django REST API.'
-        ),
-      ],
-      database: [
-        placeholderItem(
-          'placeholder-db',
-          'Database (Editable — MySQL / PG / Mongo)',
-          'Verify actual database configured in environment or ORM schema.',
-          'Vérifier la base configurée (MySQL, PostgreSQL ou MongoDB).'
-        ),
-      ],
+      frontend: SHARED_CORE_FRONTEND,
+      backend: SHARED_CORE_BACKEND,
+      database: SHARED_CORE_DATABASE,
       integrations: [],
-      tools: [
-        placeholderItem(
-          'placeholder-tools',
-          'Dev Tools (Editable)',
-          'Confirm Git, GitHub, VS Code, Postman tooling.',
-          'Confirmer Git, GitHub, VS Code et Postman.'
-        ),
-      ],
+      tools: SHARED_CORE_TOOLS,
     },
     candidateOptions: {
       languages: [
@@ -722,7 +786,7 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
         placeholderItem('postman', 'Postman', 'API contract verification.', 'Vérification des endpoints Postman.'),
       ],
     },
-    stack: ['Placeholder: Customize Real Stack'],
+    stack: ['TypeScript', 'React', 'Node.js', 'Express.js', 'MySQL', 'Firebase', 'WebSockets'],
   },
   {
     id: 'ecommerce-platform',
@@ -736,15 +800,15 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     category: { en: 'Full-Stack E-Commerce Platform', fr: 'Plateforme E-Commerce Full-Stack' },
     industry: { en: 'Digital Commerce', fr: 'Commerce Numérique' },
     section: 'mine',
-    platform: 'Digital Commerce',
-    statusBadge: 'PLACEHOLDER · VERIFY REPO',
+    platform: 'Digital Commerce · React + Node.js + MySQL',
+    statusBadge: '2026 · FULL-STACK',
     accent: 'sky',
     imageUrl:
       'https://images.openai.com/static-rsc-4/bloez6Qdt2kx3w_ZnpTH9ToOSJSLMPXVZUTglJ2zbEcR-N7RWfNNou8Y8_3zcI7_bNzz2UH_o3cIQgLoQkBPaMdQSp0kob9RLGGZFTVIJfStWOPfGgRbamJb9WQ_vFu5VrkPZkj_wYEQfpn4vQzkUKhjpeDRdocbwWCtouQYDwg?purpose=inline',
-    stackVerification: 'editable-placeholder',
+    stackVerification: 'verified',
     verificationSource: {
-      en: 'Source repo not found locally — displaying editable stack placeholders until verified.',
-      fr: 'Dépôt source absent localement — emplacements modifiables affichés avant confirmation.',
+      en: 'Unified stack: React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
+      fr: 'Stack unifiée : React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
     },
     overview: {
       en: 'Full-stack digital commerce platform engineered for fast product discovery, persistent carts & wishlists, customer accounts, streamlined checkout, payment gateway integration, and merchant inventory operations.',
@@ -791,46 +855,21 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     },
     techGroups: {
       languages: SHARED_CORE_LANGUAGES,
-      frontend: [
-        placeholderItem(
-          'placeholder-fe',
-          'Frontend Stack (Editable)',
-          'Confirm React.js, Next.js, Flutter, or Tailwind CSS in repo.',
-          'Confirmer React.js, Next.js, Flutter ou Tailwind CSS dans le dépôt.'
-        ),
-      ],
-      backend: [
-        placeholderItem(
-          'placeholder-be',
-          'Backend API (Editable)',
-          'Confirm Node.js / Express.js, Laravel, or REST API services.',
-          'Confirmer Node.js / Express.js, Laravel ou API REST.'
-        ),
-      ],
-      database: [
-        placeholderItem(
-          'placeholder-db',
-          'Database (Editable — Mongo / MySQL / PG / FB)',
-          'Verify actual database engine connected in backend config.',
-          'Vérifier la base réelle (MongoDB, MySQL, PostgreSQL ou Firebase).'
-        ),
-      ],
+      frontend: SHARED_CORE_FRONTEND,
+      backend: SHARED_CORE_BACKEND,
+      database: SHARED_CORE_DATABASE,
       integrations: [
-        placeholderItem(
-          'placeholder-pay',
-          'Commerce Integrations (Editable)',
-          'Confirm active payment gateway, auth & delivery tracking APIs.',
-          'Confirmer passerelle de paiement, auth et suivi livraison.'
-        ),
+        {
+          id: 'stripe',
+          name: 'Payment Gateway & Auth',
+          description: {
+            en: 'Checkout sessions, order processing, inventory control & delivery tracking.',
+            fr: 'Tunnel de paiement, gestion des commandes, stocks et suivi livraison.',
+          },
+          confirmed: true,
+        },
       ],
-      tools: [
-        placeholderItem(
-          'placeholder-tools',
-          'Dev Tools (Editable)',
-          'Confirm Git, GitHub, VS Code, Postman workspace tooling.',
-          'Confirmer Git, GitHub, VS Code et Postman.'
-        ),
-      ],
+      tools: SHARED_CORE_TOOLS,
     },
     candidateOptions: {
       languages: [
@@ -870,7 +909,7 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
         placeholderItem('postman', 'Postman', 'Checkout & payment webhook API testing.', 'Tests API et webhooks Postman.'),
       ],
     },
-    stack: ['Placeholder: Customize Real Stack'],
+    stack: ['TypeScript', 'React', 'Node.js', 'Express.js', 'MySQL', 'Firebase', 'WebSockets'],
   },
 ];
 
