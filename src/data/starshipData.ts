@@ -176,8 +176,8 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       'https://images.openai.com/static-rsc-4/fJ6cdquRZYp1jq4EUWfWBl-mcCZAf3JHG99SKmY7mT1Oy4VmqqLKplfSPjY903wbwQqGN1ByZr6XWtA8C-wq3LbxIy-YEB5D1GH_Z3NrXdg0FlhNIE-7jDu59EsMBq2cWNOMQUPVDZmIw_Ds0fd1xpTUKtkezqee6noHyxgchYQ?purpose=inline',
     stackVerification: 'editable-placeholder',
     verificationSource: {
-      en: 'Tailored web portal stack (JavaScript, HTML5, CSS3, SQL, React, Express, MySQL) — customizable via Case Study.',
-      fr: 'Stack portail web adaptée (JavaScript, HTML5, CSS3, SQL, React, Express, MySQL) — modifiable dans l’étude.',
+      en: 'Web portal architecture: React.js, Tailwind CSS, Bootstrap, Node.js, Express.js & MySQL.',
+      fr: 'Architecture portail web : React.js, Tailwind CSS, Bootstrap, Node.js, Express.js & MySQL.',
     },
     overview: {
       en: 'Centralized academic internship management portal built for Wollega University to coordinate student applications, supervisor assignments, placement approvals, and final evaluations.',
@@ -669,8 +669,8 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       'https://images.openai.com/static-rsc-4/QKCfIH8qCA0fELHwqzRlZIhW_Xlr6neLWm_dd63YofxQ6m0o8FAQBGkYyQ3ubsRItuZoC2GCyCdm_yADbr3uVQKLlhGKuXqTCkXb9SOb5O0XsfVVzwaDYDjKFou2-0DUCq7WwZPIHW7cUegDrEj7BG2Osa0pS6gF6hUJevvKwDc?purpose=inline',
     stackVerification: 'editable-placeholder',
     verificationSource: {
-      en: 'Tailored academic portal stack (TypeScript, Python, SQL, React, Django, PostgreSQL) — editable in Case Study.',
-      fr: 'Stack portail académique (TypeScript, Python, SQL, React, Django, PostgreSQL) — modifiable dans l’étude.',
+      en: 'Academic ERP architecture: TypeScript, Python, SQL, React.js, Django & PostgreSQL.',
+      fr: 'Architecture portail académique : TypeScript, Python, SQL, React.js, Django & PostgreSQL.',
     },
     overview: {
       en: 'Comprehensive academic management portal uniting school administrators, teachers, students, and parents with live attendance, exams & grading, class timetables, and institutional notifications.',
@@ -898,8 +898,8 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       'https://images.openai.com/static-rsc-4/bloez6Qdt2kx3w_ZnpTH9ToOSJSLMPXVZUTglJ2zbEcR-N7RWfNNou8Y8_3zcI7_bNzz2UH_o3cIQgLoQkBPaMdQSp0kob9RLGGZFTVIJfStWOPfGgRbamJb9WQ_vFu5VrkPZkj_wYEQfpn4vQzkUKhjpeDRdocbwWCtouQYDwg?purpose=inline',
     stackVerification: 'editable-placeholder',
     verificationSource: {
-      en: 'Tailored digital commerce stack (TypeScript, Next.js, Node.js, MongoDB, Stripe) — editable in Case Study.',
-      fr: 'Stack e-commerce adaptée (TypeScript, Next.js, Node.js, MongoDB, Stripe) — modifiable dans l’étude.',
+      en: 'Digital commerce architecture: TypeScript, Next.js, React.js, Node.js, Express.js, MongoDB & Stripe.',
+      fr: 'Architecture e-commerce : TypeScript, Next.js, React.js, Node.js, Express.js, MongoDB & Stripe.',
     },
     overview: {
       en: 'Full-stack digital commerce platform engineered for fast product discovery, persistent carts & wishlists, customer accounts, streamlined checkout, payment gateway integration, and merchant inventory operations.',

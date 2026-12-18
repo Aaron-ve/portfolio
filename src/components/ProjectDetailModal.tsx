@@ -1,16 +1,13 @@
 import {
   BadgeCheck,
-  Check,
   CheckCircle2,
   ExternalLink,
   GitBranch,
   Layers,
-  PencilLine,
   Target,
   Wrench,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
 import {
   TECH_GROUP_LABELS,
   type EngineeringProject,
@@ -36,26 +33,12 @@ const ORDERED_CATEGORIES: TechCategoryKey[] = [
 ];
 
 export function ProjectDetailModal({ project, locale, onClose }: ProjectDetailModalProps) {
-  const { overrides, updateOverride } = useProjectOverrides();
-  const [editingStack, setEditingStack] = useState(false);
+  const { overrides } = useProjectOverrides();
 
   if (!project) return null;
 
   const projectOverride = overrides[project.id] ?? { selectedIds: {} };
   const resolved = resolveProjectTechGroups(project, projectOverride);
-
-  const toggleCandidate = (cat: TechCategoryKey, id: string) => {
-    const prevList = projectOverride.selectedIds?.[cat] ?? [];
-    const exists = prevList.includes(id);
-    const nextList = exists ? prevList.filter((item) => item !== id) : [...prevList, id];
-    updateOverride(project.id, {
-      ...projectOverride,
-      selectedIds: {
-        ...projectOverride.selectedIds,
-        [cat]: nextList,
-      },
-    });
-  };
 
   return (
     <div
@@ -85,20 +68,8 @@ export function ProjectDetailModal({ project, locale, onClose }: ProjectDetailMo
               {project.name} — {project.tagline[locale]}
             </h2>
             <p className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
-              {resolved.isConfirmed ? (
-                <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-              ) : (
-                <PencilLine className="h-3.5 w-3.5 shrink-0 text-amber-300" />
-              )}
-              <span>
-                {project.stackVerification === 'verified'
-                  ? project.verificationSource[locale]
-                  : resolved.isConfirmed
-                  ? locale === 'en'
-                    ? 'Stack confirmed locally via Case Study stack selector.'
-                    : 'Stack confirmée localement via le sélecteur.'
-                  : project.verificationSource[locale]}
-              </span>
+              <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <span>{project.verificationSource[locale]}</span>
             </p>
           </div>
           <button
@@ -264,156 +235,48 @@ export function ProjectDetailModal({ project, locale, onClose }: ProjectDetailMo
                 </span>
               </h3>
               <p className="mt-1 font-mono text-[10px] text-slate-400">
-                {project.stackVerification === 'verified'
-                  ? locale === 'en'
-                    ? 'Verified directly from repository source & package.json.'
-                    : 'Vérifié directement depuis package.json et le code source.'
-                  : locale === 'en'
-                  ? 'Grouped languages, frameworks, DBs & tools (customize confirmed items below).'
-                  : 'Langages, frameworks, bases de données & outils (personnalisables ci-dessous).'}
+                {project.verificationSource[locale]}
               </p>
             </div>
-
-            {project.candidateOptions && (
-              <button
-                type="button"
-                onClick={() => setEditingStack((v) => !v)}
-                className={`inline-flex min-h-[36px] touch-manipulation items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-[10px] font-semibold tracking-wider transition ${
-                  editingStack
-                    ? 'border-sky-400 bg-sky-400 text-slate-950'
-                    : 'border-amber-400/40 bg-amber-500/10 text-amber-200 hover:border-amber-300'
-                }`}
-              >
-                <PencilLine className="h-3.5 w-3.5" />
-                <span>
-                  {editingStack
-                    ? locale === 'en'
-                      ? 'DONE EDITING STACK'
-                      : 'TERMINER'
-                    : locale === 'en'
-                    ? 'CONFIRM / EDIT STACK'
-                    : 'CONFIRMER LA STACK'}
-                </span>
-              </button>
-            )}
           </div>
 
-          {editingStack && project.candidateOptions ? (
-            <div className="mt-4 space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    GitHub Repository URL
-                  </label>
-                  <input
-                    type="url"
-                    value={resolved.githubUrl}
-                    onChange={(e) =>
-                      updateOverride(project.id, {
-                        ...projectOverride,
-                        githubUrl: e.target.value,
-                      })
-                    }
-                    placeholder="https://github.com/Aaron-ve/..."
-                    className="w-full rounded-lg border border-slate-700 bg-[#040915] px-3 py-2 font-mono text-xs text-white placeholder:text-slate-600 focus:border-sky-400 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-slate-400">
-                    Live Demo URL
-                  </label>
-                  <input
-                    type="url"
-                    value={resolved.liveDemoUrl}
-                    onChange={(e) =>
-                      updateOverride(project.id, {
-                        ...projectOverride,
-                        liveDemoUrl: e.target.value,
-                      })
-                    }
-                    placeholder="https://..."
-                    className="w-full rounded-lg border border-slate-700 bg-[#040915] px-3 py-2 font-mono text-xs text-white placeholder:text-slate-600 focus:border-sky-400 focus:outline-none"
-                  />
-                </div>
-              </div>
+          <div className="mt-4 space-y-5">
+            {ORDERED_CATEGORIES.map((cat) => {
+              const items = resolved.groups[cat];
+              if (!items || items.length === 0) return null;
 
-              {ORDERED_CATEGORIES.map((cat) => {
-                const pool = project.candidateOptions?.[cat];
-                if (!pool || pool.length === 0) return null;
-                const chosen = projectOverride.selectedIds?.[cat] ?? [];
-                return (
-                  <div key={cat}>
-                    <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-sky-300">
-                      {TECH_GROUP_LABELS[cat][locale]}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {pool.map((opt) => {
-                        const checked = chosen.includes(opt.id);
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => toggleCandidate(cat, opt.id)}
-                            className={`inline-flex min-h-[36px] touch-manipulation items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-xs transition ${
-                              checked
-                                ? 'border-emerald-400 bg-emerald-500/15 text-emerald-200'
-                                : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:border-sky-400/50'
-                            }`}
-                          >
-                            <TechIcon id={opt.id} className="h-4 w-4 shrink-0" />
-                            <span>{opt.name}</span>
-                            {checked && <Check className="h-3.5 w-3.5 text-emerald-400" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="mt-4 space-y-5">
-              {ORDERED_CATEGORIES.map((cat) => {
-                const items = resolved.groups[cat];
-                if (!items || items.length === 0) return null;
-
-                return (
-                  <div key={cat}>
-                    <h4 className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                      {TECH_GROUP_LABELS[cat][locale]}
-                    </h4>
-                    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                      {items.map((item, idx) => (
-                        <div
-                          key={`${item.id}-${idx}`}
-                          className={`tech-badge-card flex items-start gap-3 rounded-xl border p-3 ${
-                            item.confirmed
-                              ? 'border-slate-800 bg-[#071124]/90 hover:border-sky-400/60'
-                              : 'border-dashed border-amber-400/40 bg-amber-950/15'
-                          }`}
+              return (
+                <div key={cat}>
+                  <h4 className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    {TECH_GROUP_LABELS[cat][locale]}
+                  </h4>
+                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {items.map((item, idx) => (
+                      <div
+                        key={`${item.id}-${idx}`}
+                        className="tech-badge-card flex items-start gap-3 rounded-xl border border-slate-800 bg-[#071124]/90 p-3 hover:border-sky-400/60"
+                      >
+                        <span
+                          className="tech-logo-svg mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-950/90"
+                          style={{ animationDelay: `${idx * 140}ms` }}
                         >
-                          <span
-                            className="tech-logo-svg mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-950/90"
-                            style={{ animationDelay: `${idx * 140}ms` }}
-                          >
-                            <TechIcon id={item.id} className="h-4 w-4" />
-                          </span>
-                          <div className="min-w-0">
-                            <div className="truncate font-mono text-xs font-semibold text-white">
-                              {item.name}
-                            </div>
-                            <p className="mt-0.5 text-[11px] leading-snug text-slate-400">
-                              {item.description[locale]}
-                            </p>
+                          <TechIcon id={item.id} className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="truncate font-mono text-xs font-semibold text-white">
+                            {item.name}
                           </div>
+                          <p className="mt-0.5 text-[11px] leading-snug text-slate-400">
+                            {item.description[locale]}
+                          </p>
                         </div>
-                      ))}
-                    </div>
+                      </div>
+                    ))}
                   </div>
-                );
-              })}
-            </div>
-          )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

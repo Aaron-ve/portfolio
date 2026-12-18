@@ -1,4 +1,4 @@
-import { ArrowUpRight, BadgeCheck, CheckCircle2, Layers, PencilLine } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Layers } from 'lucide-react';
 import { useState } from 'react';
 import {
   ENGINEERING_PROJECTS,
@@ -17,13 +17,7 @@ interface EngineeringDeckProps {
   onOpenProjectDetail: (project: EngineeringProject) => void;
 }
 
-function ProjectThumbnail({
-  project,
-  isConfirmed,
-}: {
-  project: EngineeringProject;
-  isConfirmed: boolean;
-}) {
+function ProjectThumbnail({ project }: { project: EngineeringProject }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
@@ -100,25 +94,8 @@ function ProjectThumbnail({
         <span>{project.platform.toUpperCase()}</span>
       </div>
 
-      <div
-        className={`pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[9px] font-semibold tracking-[0.14em] backdrop-blur-md ${
-          isConfirmed
-            ? 'border-emerald-400/40 bg-emerald-950/80 text-emerald-200'
-            : 'border-amber-400/40 bg-amber-950/80 text-amber-200'
-        }`}
-      >
-        {isConfirmed ? (
-          <BadgeCheck className="h-3 w-3 text-emerald-400" />
-        ) : (
-          <PencilLine className="h-3 w-3 text-amber-300" />
-        )}
-        <span>
-          {project.stackVerification === 'verified'
-            ? 'VERIFIED STACK'
-            : isConfirmed
-            ? 'CONFIRMED BY USER'
-            : 'EDITABLE STACK'}
-        </span>
+      <div className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-950/75 px-2.5 py-1 font-mono text-[9px] font-semibold tracking-[0.14em] text-emerald-200 backdrop-blur-md">
+        <span>{project.statusBadge}</span>
       </div>
     </div>
   );
@@ -173,13 +150,7 @@ export function EngineeringDeck({
       ...resolved.groups.database,
       ...resolved.groups.integrations,
     ];
-    const activeTip =
-      hoveredTip[project.id] ||
-      (project.stackVerification === 'verified'
-        ? project.verificationSource[locale]
-        : locale === 'en'
-        ? 'Hover a badge or open Case Study to confirm exact stack.'
-        : 'Survolez un badge ou ouvrez l’étude pour confirmer la stack.');
+    const activeTip = hoveredTip[project.id] || project.verificationSource[locale];
 
     return (
       <RevealOnScroll key={project.id} delayMs={index * 100}>
@@ -191,7 +162,7 @@ export function EngineeringDeck({
               className="block w-full touch-manipulation text-left focus:outline-none"
               aria-label={`Inspect ${project.name}`}
             >
-              <ProjectThumbnail project={project} isConfirmed={resolved.isConfirmed} />
+              <ProjectThumbnail project={project} />
             </button>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-wider text-sky-400">
@@ -230,15 +201,6 @@ export function EngineeringDeck({
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-300">
                   {locale === 'en' ? 'Technology Stack' : 'Stack Technique'}
                 </span>
-                {!resolved.isConfirmed && (
-                  <button
-                    type="button"
-                    onClick={() => onOpenProjectDetail(project)}
-                    className="font-mono text-[10px] text-amber-300 underline-offset-2 hover:underline"
-                  >
-                    {locale === 'en' ? 'Edit / Verify Stack' : 'Vérifier Stack'}
-                  </button>
-                )}
               </div>
 
               {/* Languages Row */}
