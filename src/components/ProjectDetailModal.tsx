@@ -111,21 +111,45 @@ export function ProjectDetailModal({ project, locale, onClose }: ProjectDetailMo
           </button>
         </div>
 
-        {/* Screenshot + Live/Repo Action Row */}
+        {/* Screenshot / Multi-Screen Phone Stage + Overview */}
         <div className="mt-5 grid gap-5 lg:grid-cols-12">
           <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-slate-800 bg-[#030712] lg:col-span-7">
-            <img
-              src={project.imageUrl}
-              alt={`${project.name} screenshot`}
-              className="h-full w-full object-cover object-top"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030712]/65 via-transparent to-transparent"
-            />
-            <span className="pointer-events-none absolute bottom-3 left-3 rounded-md border border-slate-700/80 bg-[#050a16]/85 px-2.5 py-1 font-mono text-[10px] tracking-wider text-sky-200 backdrop-blur-sm">
-              {project.platform}
-            </span>
+            {project.uiScreens && project.uiScreens.length > 0 ? (
+              <div className="flex h-full w-full items-center justify-center gap-2.5 bg-[radial-gradient(ellipse_at_top,rgba(255,45,135,0.26),#07010E_75%)] p-3 sm:gap-3.5 sm:p-4">
+                {project.uiScreens.map((screen) => (
+                  <figure
+                    key={screen.label}
+                    className="flex h-full flex-col items-center justify-between"
+                  >
+                    <div className="h-[88%] aspect-[9/19] overflow-hidden rounded-[16px] border border-[#d970f5]/75 bg-[#07010E] p-0.5 shadow-[0_0_22px_rgba(255,45,135,0.35)]">
+                      <img
+                        src={screen.src}
+                        alt={`${project.name} — ${screen.label}`}
+                        className="h-full w-full rounded-[13px] object-cover object-top"
+                      />
+                    </div>
+                    <figcaption className="mt-1 font-mono text-[9px] text-pink-200/90">
+                      {screen.label}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            ) : (
+              <>
+                <img
+                  src={project.imageUrl}
+                  alt={`${project.name} screenshot`}
+                  className="h-full w-full object-cover object-top"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#030712]/65 via-transparent to-transparent"
+                />
+                <span className="pointer-events-none absolute bottom-3 left-3 rounded-md border border-slate-700/80 bg-[#050a16]/85 px-2.5 py-1 font-mono text-[10px] tracking-wider text-sky-200 backdrop-blur-sm">
+                  {project.platform}
+                </span>
+              </>
+            )}
           </div>
 
           <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-800 bg-[#040915] p-4 lg:col-span-5">

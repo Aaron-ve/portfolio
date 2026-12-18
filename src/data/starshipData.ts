@@ -38,6 +38,7 @@ export interface EngineeringProject {
   statusBadge: string;
   accent: 'emerald' | 'amber' | 'sky';
   imageUrl: string;
+  uiScreens?: { label: string; src: string }[];
   stackVerification: 'verified' | 'editable-placeholder';
   verificationSource: Record<Locale, string>;
   overview: Record<Locale, string>;
@@ -389,7 +390,7 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
         placeholderItem('postman', 'Postman', 'REST API endpoint testing & collections.', 'Tests et collections d’API Postman.'),
       ],
     },
-    stack: ['TypeScript', 'React', 'Node.js', 'Express.js', 'MySQL', 'Firebase', 'WebSockets'],
+    stack: ['JavaScript', 'React.js', 'Tailwind CSS', 'Node.js', 'Express.js', 'MySQL'],
   },
   {
     id: 'buna-dating',
@@ -406,8 +407,13 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     platform: 'React PWA + Android (Capacitor) + Node.js API',
     statusBadge: 'VERIFIED FROM REPO · 2026',
     accent: 'amber',
-    imageUrl:
-      'https://images.openai.com/static-rsc-4/4Lc3ROpOXCvvoxviP2WNYT0pPlSoZFYLJUfixB_0MPUArEqddptVRKf37uB02831QBAq52F9WA9PxN8uBk4ySHO2B58fi_6p5Fsk0tcy98pb30BDKPjRefuBhBEi-C2533S-uRYG_0faIshMTOqc_ft_i9ZCnVq-sWYfo82DbGo?purpose=inline',
+    imageUrl: '/images/buna-feed.jpg',
+    uiScreens: [
+      { label: 'Welcome', src: '/images/buna-welcome.jpg' },
+      { label: 'Discover Feed', src: '/images/buna-feed.jpg' },
+      { label: 'Onboarding', src: '/images/buna-onboarding.jpg' },
+      { label: 'Sign In', src: '/images/buna-signin.jpg' },
+    ],
     stackVerification: 'verified',
     verificationSource: {
       en: 'Confirmed via Buna_dating_github/backend/package.json, mobile/package.json & source routes.',

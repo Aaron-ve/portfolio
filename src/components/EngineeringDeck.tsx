@@ -28,7 +28,50 @@ function ProjectThumbnail({
 
   return (
     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-800/90 bg-[#040a17]">
-      {!imgFailed ? (
+      {project.uiScreens && project.uiScreens.length >= 3 ? (
+        <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_top,rgba(255,45,135,0.28),#07010E_72%)] px-4 pt-9 pb-2">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-8 top-6 h-36 w-36 rounded-full bg-purple-600/25 blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-8 bottom-2 h-36 w-36 rounded-full bg-pink-500/25 blur-2xl"
+          />
+
+          <div className="relative z-10 flex h-full w-full items-end justify-center gap-2.5 sm:gap-3">
+            {/* Left Phone: Welcome */}
+            <div className="h-[88%] aspect-[9/19] shrink-0 -rotate-3 overflow-hidden rounded-[18px] border border-[#d970f5]/60 bg-[#07010E] p-1 shadow-[0_0_24px_rgba(168,85,247,0.4)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:-rotate-6">
+              <img
+                src={project.uiScreens[0].src}
+                alt={`${project.name} ${project.uiScreens[0].label}`}
+                loading="lazy"
+                className="h-full w-full rounded-[14px] object-cover object-top"
+              />
+            </div>
+
+            {/* Center Primary Phone: Discover Feed */}
+            <div className="z-20 h-full aspect-[9/19] shrink-0 overflow-hidden rounded-[20px] border-2 border-[#ff2d87]/85 bg-[#07010E] p-1 shadow-[0_0_32px_rgba(255,45,135,0.55)] transition-transform duration-500 group-hover:scale-105">
+              <img
+                src={project.uiScreens[1].src}
+                alt={`${project.name} ${project.uiScreens[1].label}`}
+                loading="lazy"
+                className="h-full w-full rounded-[15px] object-cover object-top"
+              />
+            </div>
+
+            {/* Right Phone: Sign In / Onboarding */}
+            <div className="h-[88%] aspect-[9/19] shrink-0 rotate-3 overflow-hidden rounded-[18px] border border-[#d970f5]/60 bg-[#07010E] p-1 shadow-[0_0_24px_rgba(168,85,247,0.4)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:rotate-6">
+              <img
+                src={project.uiScreens[3]?.src ?? project.uiScreens[2].src}
+                alt={`${project.name} Sign In`}
+                loading="lazy"
+                className="h-full w-full rounded-[14px] object-cover object-top"
+              />
+            </div>
+          </div>
+        </div>
+      ) : !imgFailed ? (
         <img
           src={project.imageUrl}
           alt={`${project.name} — ${project.tagline.en}`}
