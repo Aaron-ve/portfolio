@@ -155,174 +155,6 @@ const placeholderItem = (
   confirmed: false,
 });
 
-const SHARED_CORE_LANGUAGES: TechStackItem[] = [
-  {
-    id: 'javascript',
-    name: 'JavaScript',
-    description: {
-      en: 'Core client & server application logic.',
-      fr: 'Logique applicative client et serveur.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'typescript',
-    name: 'TypeScript',
-    description: {
-      en: 'Strictly typed UI components, state & API schemas.',
-      fr: 'Composants UI, états et schémas API typés.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'html',
-    name: 'HTML5',
-    description: {
-      en: 'Accessible semantic web markup & app shell.',
-      fr: 'Structure sémantique HTML5 et PWA.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'css',
-    name: 'CSS3',
-    description: {
-      en: 'Responsive design tokens, grids & animations.',
-      fr: 'Grilles responsives et animations CSS3.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'sql',
-    name: 'SQL',
-    description: {
-      en: 'Relational queries, migrations & structured schemas.',
-      fr: 'Requêtes relationnelles SQL et migrations.',
-    },
-    confirmed: true,
-  },
-];
-
-const SHARED_CORE_FRONTEND: TechStackItem[] = [
-  {
-    id: 'react',
-    name: 'React 19',
-    description: {
-      en: 'Component-driven responsive web & mobile-first interface.',
-      fr: 'Interface modulaire responsive et mobile-first sous React 19.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'tailwind',
-    name: 'Tailwind CSS',
-    description: {
-      en: 'Utility-first responsive design system & editorial dark UI.',
-      fr: 'Système utilitaire responsive Tailwind CSS.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'capacitor',
-    name: 'Capacitor Android',
-    description: {
-      en: 'Cross-platform mobile PWA & Android APK wrapper support.',
-      fr: 'Empaquetage PWA mobile et Android natif via Capacitor.',
-    },
-    confirmed: true,
-  },
-];
-
-const SHARED_CORE_BACKEND: TechStackItem[] = [
-  {
-    id: 'node',
-    name: 'Node.js 22',
-    description: {
-      en: 'Backend API runtime with structured request handling & validation.',
-      fr: 'Runtime backend Node.js 22 avec gestion et validation structurées.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'express',
-    name: 'Express 5',
-    description: {
-      en: 'REST API framework with JWT auth, Helmet & rate limiting.',
-      fr: 'Framework API REST Express 5 avec JWT, Helmet et rate-limit.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'rest',
-    name: 'REST APIs',
-    description: {
-      en: 'Modular authenticated JSON endpoints for core workflows.',
-      fr: 'Endpoints JSON sécurisés pour l’ensemble des workflows.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'websocket',
-    name: 'WebSockets (ws)',
-    description: {
-      en: 'Low-latency real-time messaging, alerts & live state sync.',
-      fr: 'Messagerie, alertes et synchronisation temps réel WebSocket.',
-    },
-    confirmed: true,
-  },
-];
-
-const SHARED_CORE_DATABASE: TechStackItem[] = [
-  {
-    id: 'mysql',
-    name: 'MySQL 8 (mysql2)',
-    description: {
-      en: 'Primary relational database with normalized schemas & migrations.',
-      fr: 'Base relationnelle MySQL 8 avec schémas normalisés et migrations.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'firebase',
-    name: 'Firebase',
-    description: {
-      en: 'Authentication, cloud media storage & push notifications (FCM).',
-      fr: 'Authentification Firebase, stockage média et notifications FCM.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'sql',
-    name: 'sql.js',
-    description: {
-      en: 'Lightweight local SQL engine for isolated testing environments.',
-      fr: 'Moteur SQL léger pour environnements de test isolés.',
-    },
-    confirmed: true,
-  },
-];
-
-const SHARED_CORE_TOOLS: TechStackItem[] = [
-  {
-    id: 'git',
-    name: 'Git & GitHub Actions',
-    description: {
-      en: 'Version control, CI checks & automated build pipelines.',
-      fr: 'Gestion de version Git et pipelines CI GitHub Actions.',
-    },
-    confirmed: true,
-  },
-  {
-    id: 'docker',
-    name: 'Docker Compose',
-    description: {
-      en: 'Containerized local API + MySQL orchestration & production builds.',
-      fr: 'Orchestration conteneurisée API + MySQL via Docker Compose.',
-    },
-    confirmed: true,
-  },
-];
-
 export const ENGINEERING_PROJECTS: EngineeringProject[] = [
   {
     id: 'wollega-internship',
@@ -337,14 +169,14 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     industry: { en: 'Education Technology', fr: 'EdTech / Enseignement Supérieur' },
     section: 'mine',
     platform: 'Web Application · React + Node.js + MySQL',
-    statusBadge: '2026 · FULL-STACK',
+    statusBadge: '2026 · WEB PORTAL',
     accent: 'sky',
     imageUrl:
       'https://images.openai.com/static-rsc-4/fJ6cdquRZYp1jq4EUWfWBl-mcCZAf3JHG99SKmY7mT1Oy4VmqqLKplfSPjY903wbwQqGN1ByZr6XWtA8C-wq3LbxIy-YEB5D1GH_Z3NrXdg0FlhNIE-7jDu59EsMBq2cWNOMQUPVDZmIw_Ds0fd1xpTUKtkezqee6noHyxgchYQ?purpose=inline',
-    stackVerification: 'verified',
+    stackVerification: 'editable-placeholder',
     verificationSource: {
-      en: 'Unified stack: React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
-      fr: 'Stack unifiée : React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
+      en: 'Tailored web portal stack (JavaScript, HTML5, CSS3, SQL, React, Express, MySQL) — customizable via Case Study.',
+      fr: 'Stack portail web adaptée (JavaScript, HTML5, CSS3, SQL, React, Express, MySQL) — modifiable dans l’étude.',
     },
     overview: {
       en: 'Centralized academic internship management portal built for Wollega University to coordinate student applications, supervisor assignments, placement approvals, and final evaluations.',
@@ -390,12 +222,143 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       ],
     },
     techGroups: {
-      languages: SHARED_CORE_LANGUAGES,
-      frontend: SHARED_CORE_FRONTEND,
-      backend: SHARED_CORE_BACKEND,
-      database: SHARED_CORE_DATABASE,
+      languages: [
+        {
+          id: 'javascript',
+          name: 'JavaScript',
+          description: {
+            en: 'Client workflows & Node.js server validation logic.',
+            fr: 'Logique frontend et serveur Node.js.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'html',
+          name: 'HTML5',
+          description: {
+            en: 'Semantic academic forms, tables & application markup.',
+            fr: 'Formulaires académiques et tableaux sémantiques HTML5.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'css',
+          name: 'CSS3',
+          description: {
+            en: 'Responsive dashboard layout & print-ready evaluation styles.',
+            fr: 'Mise en page responsive et feuilles d’évaluation CSS3.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'sql',
+          name: 'SQL',
+          description: {
+            en: 'Relational queries for students, placements & supervisor grading.',
+            fr: 'Requêtes SQL pour étudiants, stages et évaluations.',
+          },
+          confirmed: true,
+        },
+      ],
+      frontend: [
+        {
+          id: 'react',
+          name: 'React.js',
+          description: {
+            en: 'Role-based UI for students, advisors & host supervisors.',
+            fr: 'Interface React par rôle pour étudiants, tuteurs et entreprises.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'tailwind',
+          name: 'Tailwind CSS',
+          description: {
+            en: 'Clean utility styling across placement tables & progress forms.',
+            fr: 'Design utilitaire responsive pour suivis et formulaires.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'bootstrap',
+          name: 'Bootstrap',
+          description: {
+            en: 'Structured grid layout & accessible academic modal controls.',
+            fr: 'Grille et composants d’administration Bootstrap.',
+          },
+          confirmed: true,
+        },
+      ],
+      backend: [
+        {
+          id: 'node',
+          name: 'Node.js',
+          description: {
+            en: 'Server runtime managing internship approvals & reports.',
+            fr: 'Serveur Node.js gérant validations et rapports de stage.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'express',
+          name: 'Express.js',
+          description: {
+            en: 'Structured REST routes for applications & evaluations.',
+            fr: 'Routes REST Express.js pour candidatures et notations.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'rest',
+          name: 'REST API',
+          description: {
+            en: 'Role-guarded JSON endpoints across departments.',
+            fr: 'Endpoints JSON sécurisés par département.',
+          },
+          confirmed: true,
+        },
+      ],
+      database: [
+        {
+          id: 'mysql',
+          name: 'MySQL',
+          description: {
+            en: 'Relational storage for student cohorts, placements & logbooks.',
+            fr: 'Base relationnelle MySQL pour cohortes, stages et carnets.',
+          },
+          confirmed: true,
+        },
+      ],
       integrations: [],
-      tools: SHARED_CORE_TOOLS,
+      tools: [
+        {
+          id: 'git',
+          name: 'Git & GitHub',
+          description: {
+            en: 'Version control & collaborative repository workflow.',
+            fr: 'Gestion de version Git et dépôt GitHub.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'vscode',
+          name: 'VS Code',
+          description: {
+            en: 'Full-stack JavaScript & SQL development IDE.',
+            fr: 'IDE principal pour développement web et SQL.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'postman',
+          name: 'Postman',
+          description: {
+            en: 'REST endpoint testing for student & supervisor roles.',
+            fr: 'Tests d’API REST par rôle sous Postman.',
+          },
+          confirmed: true,
+        },
+      ],
     },
     candidateOptions: {
       languages: [
@@ -693,15 +656,15 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     category: { en: 'Full-Stack Web Application', fr: 'Application Web Full-Stack' },
     industry: { en: 'Education Technology', fr: 'EdTech / Gestion Scolaire' },
     section: 'mine',
-    platform: 'Web Application · React + Node.js + MySQL',
-    statusBadge: '2026 · FULL-STACK',
+    platform: 'Web Application · React + Django + PostgreSQL',
+    statusBadge: '2026 · ACADEMIC ERP',
     accent: 'emerald',
     imageUrl:
       'https://images.openai.com/static-rsc-4/QKCfIH8qCA0fELHwqzRlZIhW_Xlr6neLWm_dd63YofxQ6m0o8FAQBGkYyQ3ubsRItuZoC2GCyCdm_yADbr3uVQKLlhGKuXqTCkXb9SOb5O0XsfVVzwaDYDjKFou2-0DUCq7WwZPIHW7cUegDrEj7BG2Osa0pS6gF6hUJevvKwDc?purpose=inline',
-    stackVerification: 'verified',
+    stackVerification: 'editable-placeholder',
     verificationSource: {
-      en: 'Unified stack: React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
-      fr: 'Stack unifiée : React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
+      en: 'Tailored academic portal stack (TypeScript, Python, SQL, React, Django, PostgreSQL) — editable in Case Study.',
+      fr: 'Stack portail académique (TypeScript, Python, SQL, React, Django, PostgreSQL) — modifiable dans l’étude.',
     },
     overview: {
       en: 'Comprehensive academic management portal uniting school administrators, teachers, students, and parents with live attendance, exams & grading, class timetables, and institutional notifications.',
@@ -747,12 +710,134 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       ],
     },
     techGroups: {
-      languages: SHARED_CORE_LANGUAGES,
-      frontend: SHARED_CORE_FRONTEND,
-      backend: SHARED_CORE_BACKEND,
-      database: SHARED_CORE_DATABASE,
+      languages: [
+        {
+          id: 'typescript',
+          name: 'TypeScript',
+          description: {
+            en: 'Type-safe dashboards for students, teachers & parent portals.',
+            fr: 'Tableaux de bord typés pour élèves, professeurs et parents.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'python',
+          name: 'Python',
+          description: {
+            en: 'Backend academic services, GPA computation & PDF report export.',
+            fr: 'Services backend Python, calcul des moyennes et exports.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'html',
+          name: 'HTML5',
+          description: {
+            en: 'Accessible semantic tables for schedules & transcripts.',
+            fr: 'Tableaux sémantiques HTML5 pour emplois du temps et relevés.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'css',
+          name: 'CSS3',
+          description: {
+            en: 'Responsive layout & print stylesheets for academic report cards.',
+            fr: 'Mise en page responsive et feuilles d’impression CSS3.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'sql',
+          name: 'SQL',
+          description: {
+            en: 'Complex relational joins across classes, exams & attendance.',
+            fr: 'Requêtes SQL complexes sur classes, examens et présences.',
+          },
+          confirmed: true,
+        },
+      ],
+      frontend: [
+        {
+          id: 'react',
+          name: 'React.js',
+          description: {
+            en: 'Interactive portal views for admins, faculty & guardians.',
+            fr: 'Vues interactives React.js pour direction, professeurs et parents.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'tailwind',
+          name: 'Tailwind CSS',
+          description: {
+            en: 'Compact telemetry tables, timetables & notification cards.',
+            fr: 'Tableaux compacts, emplois du temps et alertes Tailwind.',
+          },
+          confirmed: true,
+        },
+      ],
+      backend: [
+        {
+          id: 'django',
+          name: 'Django',
+          description: {
+            en: 'Python web backend with role permissions, ORM & admin engine.',
+            fr: 'Backend Python Django avec permissions par rôle et ORM.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'rest',
+          name: 'REST API',
+          description: {
+            en: 'Structured endpoints for attendance, exams & parent alerts.',
+            fr: 'API REST pour présences, examens et notifications parents.',
+          },
+          confirmed: true,
+        },
+      ],
+      database: [
+        {
+          id: 'postgres',
+          name: 'PostgreSQL',
+          description: {
+            en: 'ACID relational database for academic records & reporting.',
+            fr: 'Base relationnelle PostgreSQL pour dossiers et rapports.',
+          },
+          confirmed: true,
+        },
+      ],
       integrations: [],
-      tools: SHARED_CORE_TOOLS,
+      tools: [
+        {
+          id: 'git',
+          name: 'Git & GitHub',
+          description: {
+            en: 'Source version control & issue tracking.',
+            fr: 'Contrôle de version Git & GitHub.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'postman',
+          name: 'Postman',
+          description: {
+            en: 'Automated API testing for multi-role school workflows.',
+            fr: 'Tests des endpoints multi-rôles sous Postman.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'vscode',
+          name: 'VS Code',
+          description: {
+            en: 'Unified TypeScript + Python IDE setup.',
+            fr: 'Environnement unifié TypeScript & Python dans VS Code.',
+          },
+          confirmed: true,
+        },
+      ],
     },
     candidateOptions: {
       languages: [
@@ -800,15 +885,15 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
     category: { en: 'Full-Stack E-Commerce Platform', fr: 'Plateforme E-Commerce Full-Stack' },
     industry: { en: 'Digital Commerce', fr: 'Commerce Numérique' },
     section: 'mine',
-    platform: 'Digital Commerce · React + Node.js + MySQL',
-    statusBadge: '2026 · FULL-STACK',
+    platform: 'Digital Commerce · Next.js + Node.js + MongoDB',
+    statusBadge: '2026 · COMMERCE',
     accent: 'sky',
     imageUrl:
       'https://images.openai.com/static-rsc-4/bloez6Qdt2kx3w_ZnpTH9ToOSJSLMPXVZUTglJ2zbEcR-N7RWfNNou8Y8_3zcI7_bNzz2UH_o3cIQgLoQkBPaMdQSp0kob9RLGGZFTVIJfStWOPfGgRbamJb9WQ_vFu5VrkPZkj_wYEQfpn4vQzkUKhjpeDRdocbwWCtouQYDwg?purpose=inline',
-    stackVerification: 'verified',
+    stackVerification: 'editable-placeholder',
     verificationSource: {
-      en: 'Unified stack: React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
-      fr: 'Stack unifiée : React 19, Tailwind CSS, Node.js 22, Express 5, MySQL 8 & Firebase.',
+      en: 'Tailored digital commerce stack (TypeScript, Next.js, Node.js, MongoDB, Stripe) — editable in Case Study.',
+      fr: 'Stack e-commerce adaptée (TypeScript, Next.js, Node.js, MongoDB, Stripe) — modifiable dans l’étude.',
     },
     overview: {
       en: 'Full-stack digital commerce platform engineered for fast product discovery, persistent carts & wishlists, customer accounts, streamlined checkout, payment gateway integration, and merchant inventory operations.',
@@ -854,10 +939,113 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
       ],
     },
     techGroups: {
-      languages: SHARED_CORE_LANGUAGES,
-      frontend: SHARED_CORE_FRONTEND,
-      backend: SHARED_CORE_BACKEND,
-      database: SHARED_CORE_DATABASE,
+      languages: [
+        {
+          id: 'typescript',
+          name: 'TypeScript',
+          description: {
+            en: 'End-to-end typed product catalog, cart & checkout schemas.',
+            fr: 'Typage bout-en-bout du catalogue, panier et tunnel d’achat.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'javascript',
+          name: 'JavaScript',
+          description: {
+            en: 'Dynamic storefront filtering & Express commerce middleware.',
+            fr: 'Filtrage dynamique boutique et middlewares serveur.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'html',
+          name: 'HTML5',
+          description: {
+            en: 'SEO-structured product pages & semantic checkout forms.',
+            fr: 'Pages produits optimisées SEO et formulaires HTML5.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'css',
+          name: 'CSS3',
+          description: {
+            en: 'Responsive product grids, gallery transitions & badge styling.',
+            fr: 'Grilles produits responsives et transitions CSS3.',
+          },
+          confirmed: true,
+        },
+      ],
+      frontend: [
+        {
+          id: 'next',
+          name: 'Next.js',
+          description: {
+            en: 'Fast SSR/ISR storefront rendering for high search ranking.',
+            fr: 'Rendu SSR/ISR rapide pour vitrines et fiches produits.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'react',
+          name: 'React.js',
+          description: {
+            en: 'Interactive slide-over cart, wishlist & merchant admin UI.',
+            fr: 'Panier instantané, favoris et console marchand React.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'tailwind',
+          name: 'Tailwind CSS',
+          description: {
+            en: 'Mobile-first responsive product cards & checkout layout.',
+            fr: 'Cartes produits et tunnel d’achat mobile-first Tailwind.',
+          },
+          confirmed: true,
+        },
+      ],
+      backend: [
+        {
+          id: 'node',
+          name: 'Node.js',
+          description: {
+            en: 'Order processing, webhook handler & inventory service.',
+            fr: 'Traitement des commandes, webhooks et gestion des stocks.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'express',
+          name: 'Express.js',
+          description: {
+            en: 'REST API router for products, users & fulfillment tracking.',
+            fr: 'Routeur REST pour catalogue, clients et expéditions.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'rest',
+          name: 'REST API',
+          description: {
+            en: 'Catalog search, cart sync & order status endpoints.',
+            fr: 'API de recherche catalogue, panier et suivi commandes.',
+          },
+          confirmed: true,
+        },
+      ],
+      database: [
+        {
+          id: 'mongo',
+          name: 'MongoDB',
+          description: {
+            en: 'Flexible multi-variant product attributes, carts & orders.',
+            fr: 'Catalogue documentaire multi-variantes, paniers et commandes.',
+          },
+          confirmed: true,
+        },
+      ],
       integrations: [
         {
           id: 'stripe',
@@ -869,7 +1057,35 @@ export const ENGINEERING_PROJECTS: EngineeringProject[] = [
           confirmed: true,
         },
       ],
-      tools: SHARED_CORE_TOOLS,
+      tools: [
+        {
+          id: 'git',
+          name: 'Git & GitHub',
+          description: {
+            en: 'Version control & release branching.',
+            fr: 'Contrôle de version Git & GitHub.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'postman',
+          name: 'Postman',
+          description: {
+            en: 'Checkout & payment webhook endpoint testing.',
+            fr: 'Tests des endpoints commande et webhooks paiement.',
+          },
+          confirmed: true,
+        },
+        {
+          id: 'vscode',
+          name: 'VS Code',
+          description: {
+            en: 'Primary full-stack commerce editor.',
+            fr: 'Éditeur principal pour le développement e-commerce.',
+          },
+          confirmed: true,
+        },
+      ],
     },
     candidateOptions: {
       languages: [
